@@ -1,0 +1,52 @@
+<dialog class="booking-dialog wizard-dialog" id="booking-dialog" aria-labelledby="booking-title">
+  <form class="form-card booking-form wizard" id="booking-form" data-availability-url="{% url 'public_availability' %}" data-submit-url="{% url 'create_public_request' %}" novalidate>
+    <div class="hp" aria-hidden="true"><input type="text" name="hp_field" tabindex="-1" autocomplete="off"></div>
+    <button class="dialog-close" type="button" aria-label="Закрыть окно">×</button>
+    <p class="wizard-overline">MULLER HALL</p>
+    <h3 id="booking-title">Забронировать посещение</h3>
+    <ol class="wizard-steps" aria-label="Этапы бронирования">
+      <li aria-current="step"><span>1</span> Услуга</li><li><span>2</span> Дата и время</li><li><span>3</span> Контакты</li>
+    </ol>
+    <section class="wizard-panel" data-step="0" aria-labelledby="wizard-services-heading">
+      <h4 id="wizard-services-heading" tabindex="-1">Как хотите отдохнуть?</h4>
+      <div class="wizard-services">
+        <label class="wizard-service"><input type="radio" name="service" value="table" checked><span class="service-icon" aria-hidden="true">⌂</span><span><strong>Ресторан</strong><small>Столик во «Фрау Мюллер»</small></span><i aria-hidden="true"></i></label>
+        <label class="wizard-service"><input type="radio" name="service" value="bowling"><span class="service-icon" aria-hidden="true">●</span><span><strong>Боулинг</strong><small>Дорожка для вашей компании</small></span><i aria-hidden="true"></i></label>
+        <label class="wizard-service"><input type="radio" name="service" value="billiards"><span class="service-icon" aria-hidden="true">◉</span><span><strong>Бильярд</strong><small>Стол для игры</small></span><i aria-hidden="true"></i></label>
+      </div>
+      <p class="wizard-note">Планируете праздник? <a href="#banquets" class="wizard-banquet">Оставить заявку на банкет</a>.</p>
+    </section>
+    <section class="wizard-panel" data-step="1" aria-labelledby="wizard-schedule-heading" hidden>
+      <h4 id="wizard-schedule-heading" tabindex="-1">Выберите удобное время</h4>
+      <div class="wizard-filters">
+        <label>Дата<input name="date" type="date" min="{{ booking_min_date|date:'Y-m-d' }}" max="{{ booking_max_date|date:'Y-m-d' }}" value="{{ booking_default_date|date:'Y-m-d' }}" required></label>
+        <label>Гостей<input name="people" type="number" min="1" max="30" value="2" required></label>
+        <label>Длительность<select name="duration" required>{% for value, label in booking_durations %}<option value="{{ value }}"{% if value == 120 %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      </div>
+      <div class="wizard-slot-heading"><strong>Начало посещения</strong><button type="button" id="booking-retry" class="wizard-text-button" hidden>Обновить</button></div>
+      <p id="booking-slot-message" class="wizard-note" role="status" aria-live="polite"></p>
+      <div class="wizard-slots" id="booking-slots" aria-label="Интервалы времени"></div>
+      <div class="wizard-legend" id="booking-legend" hidden><span><i class="legend-free"></i> Свободно по расписанию</span><span><i class="legend-review"></i> На уточнение</span><span><i class="legend-busy"></i> Занято</span></div>
+      <input type="hidden" name="time">
+      <p class="wizard-note">Время местное. Бронь вступает в силу после подтверждения администратором. +1 — время после полуночи.</p>
+    </section>
+    <section class="wizard-panel" data-step="2" aria-labelledby="wizard-contact-heading" hidden>
+      <h4 id="wizard-contact-heading" tabindex="-1">Ваши контакты</h4>
+      <div id="booking-summary" class="wizard-selection"></div>
+      <div class="form-row"><label>Ваше имя<input name="name" autocomplete="name" maxlength="120" required placeholder="Как к вам обращаться"></label><label>Телефон<input name="phone" type="tel" inputmode="tel" maxlength="32" autocomplete="tel" required placeholder="+7 (___) ___-__-__"></label></div>
+      <label>Комментарий <span class="wizard-optional">необязательно</span><textarea name="comment" rows="2" maxlength="3000" placeholder="Например, столик у окна"></textarea></label>
+      <label class="consent"><input type="checkbox" name="consent" value="1" required><span>Согласен(на) на обработку персональных данных и принимаю <a href="{% url 'privacy' %}" target="_blank" rel="noopener">политику конфиденциальности</a>.</span></label>
+      <p class="wizard-note">Администратор свяжется с вами для подтверждения.</p>
+    </section>
+    <p class="form-error" id="booking-error" role="alert" hidden></p>
+    <div class="wizard-actions"><button type="button" id="booking-back" class="button button--ghost" hidden>Назад</button><button type="button" id="booking-next" class="button">Продолжить <span aria-hidden="true">→</span></button><button type="submit" id="booking-submit" class="button" hidden>Отправить заявку</button></div>
+    <section class="wizard-success" id="booking-success" hidden aria-labelledby="success-title">
+      <div class="wizard-success-mark" aria-hidden="true">✓</div><h4 id="success-title" tabindex="-1">Заявка отправлена</h4>
+      <p>Спасибо! Администратор свяжется с вами. Посещение пока не подтверждено.</p>
+      <div class="wizard-selection" id="booking-success-summary"></div>
+      <a class="button button--full" id="booking-status-link" hidden>Проверить статус заявки</a>
+      <p class="wizard-note" id="booking-status-note" hidden>Сохраните ссылку, чтобы вернуться к статусу позже.</p>
+      <button class="button button--ghost button--full" type="button" id="booking-done">Закрыть</button>
+    </section>
+  </form>
+</dialog>

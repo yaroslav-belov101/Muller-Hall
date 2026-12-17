@@ -1,0 +1,28 @@
+{% extends 'operations/menu_base.html' %}
+{% block title %}Разделы и категории · Muller Hall{% endblock %}
+{% block body %}
+<section class="page-intro menu-admin-intro">
+  <div><h1>Структура меню</h1><p class="muted">Разделы объединяют категории. Скрытый раздел или категория не отображаются на сайте.</p></div>
+  {% if perms.operations.add_menugroup %}<a class="btn btn-primary" href="{% url 'staff_menu_add' 'group' %}">+ Добавить раздел</a>{% endif %}
+</section>
+<nav class="menu-admin-tabs" aria-label="Управление меню"><a href="{% url 'staff_menu' %}">Блюда</a><a href="{% url 'staff_menu_structure' %}" aria-current="page">Разделы и категории</a></nav>
+<div class="menu-structure">
+{% for group in groups %}
+<section class="panel structure-group">
+  <div class="structure-heading">
+    <div><h2>{{ group.title }}</h2>{% if group.subtitle %}<p class="muted">{{ group.subtitle }}</p>{% endif %}<span class="menu-state {% if group.is_visible %}available{% else %}hidden-state{% endif %}">{% if group.is_visible %}Опубликован{% else %}Скрыт{% endif %}</span><small class="muted"> · Порядок: {{ group.position }}</small></div>
+    <div class="menu-admin-actions">{% if perms.operations.change_menugroup %}<a class="btn btn-light btn-sm" href="{% url 'staff_menu_edit' 'group' group.pk %}">Изменить</a>{% endif %}{% if perms.operations.add_menusection %}<a class="btn btn-primary btn-sm" href="{% url 'staff_menu_add' 'section' %}?group={{ group.pk }}">+ Категория</a>{% endif %}</div>
+  </div>
+  <div class="structure-sections">
+    {% for section in group.sections.all %}
+    <article class="structure-section">
+      <div><strong>{{ section.title }}</strong>{% if section.note %}<small>{{ section.note }}</small>{% endif %}<small>{{ section.item_count }} поз. · Порядок: {{ section.position }}</small></div>
+      <span class="menu-state {% if section.is_visible and group.is_visible %}available{% else %}hidden-state{% endif %}">{% if not group.is_visible %}Скрыта разделом{% elif section.is_visible %}На сайте{% else %}Скрыта{% endif %}</span>
+      <div class="menu-row-actions"><a class="btn btn-light btn-sm" href="{% url 'staff_menu' %}?section={{ section.pk }}">Блюда</a>{% if perms.operations.change_menusection %}<a class="btn btn-light btn-sm" href="{% url 'staff_menu_edit' 'section' section.pk %}">Изменить</a>{% endif %}{% if perms.operations.add_menuitem %}<a class="btn btn-light btn-sm" href="{% url 'staff_menu_add' 'item' %}?section={{ section.pk }}">+ Блюдо</a>{% endif %}</div>
+    </article>
+    {% empty %}<p class="empty">В разделе пока нет категорий.</p>{% endfor %}
+  </div>
+</section>
+{% empty %}<section class="panel"><p class="empty">Создайте первый раздел меню.</p></section>{% endfor %}
+</div>
+{% endblock %}

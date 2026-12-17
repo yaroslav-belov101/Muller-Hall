@@ -1,0 +1,10 @@
+[Unit]
+Description=Ежедневная резервная копия базы Muller Hall
+
+[Timer]
+# После закрытия: заведение работает до 02:00
+OnCalendar=*-*-* 04:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

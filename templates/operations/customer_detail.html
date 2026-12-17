@@ -1,0 +1,11 @@
+{% extends 'operations/base.html' %}
+{% block title %}Карточка гостя · Muller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><a class="back-link" href="{% url 'customer_list' %}">← База гостей</a><h1>{{ customer.guest_name }}</h1><p class="muted"><a href="tel:{{ customer.guest_phone }}">{{ customer.guest_phone }}</a> · Карточка №{{ customer.pk }}</p></div>{% if customer.favorite or customer.completed >= 2 %}<span class="crm-tag">Постоянный гость</span>{% endif %}</section>
+<div class="crm-metrics"><div class="crm-metric"><span>Всего заявок</span><strong>{{ customer.total_visits }}</strong></div><div class="crm-metric"><span>Завершено</span><strong>{{ customer.completed }}</strong></div><div class="crm-metric"><span>Последний визит</span><strong>{{ customer.last_visit|date:"d.m.Y"|default:"—" }}</strong></div></div>
+<section class="panel crm-details">
+  <h2>Предпочтения гостя</h2><p class="muted">Только сведения, нужные для обслуживания. Не записывайте лишние или чувствительные персональные данные.</p>
+  {% if can_change %}<form method="post" class="crm-note-form">{% csrf_token %}{{ form.version }}{{ form.non_field_errors }}<label class="crm-checkbox">{{ form.favorite }} <span>{{ form.favorite.label }}</span></label>{{ form.favorite.errors }}<label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>{{ form.note }}{{ form.note.errors }}<button class="btn btn-primary" type="submit">Сохранить карточку</button></form>{% else %}<p>{{ customer.note|default:"Нет заметок" }}</p>{% endif %}
+</section>
+<section class="panel crm-history"><h2>История заявок</h2><div class="crm-rows">{% for item in page %}<article class="crm-row crm-history-row"><div><strong>{{ item.get_service_display }}</strong><small>№{{ item.pk }} · {{ item.name }}</small></div><div><small>Посещение</small><b>{{ item.visit_date|date:"d.m.Y"|default:"—" }} {{ item.visit_time|time:"H:i" }}</b></div><div><small>Гостей</small><b>{{ item.guests }}</b></div><span class="status status-{{ item.status }}">{{ item.get_status_display }}</span><a class="btn btn-light btn-sm" href="{% url 'request_detail' item.pk %}">Заявка</a></article>{% endfor %}</div>{% include 'operations/_pagination.html' %}</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'operations/base.html' %}
+{% block title %}Обзор · Muller Hall{% endblock %}
+{% block page_heading %}Обзор{% endblock %}
+{% block body %}
+<section class="page-intro">
+  <div><p class="eyebrow">РАБОЧИЙ СТОЛ · {{ today|date:'l, j E' }}</p><h1>{{ greeting }}, {{ request.user.first_name|default:request.user.username }}!</h1><p class="muted">Что требует внимания сегодня.</p></div>
+  <div class="report-actions">{% if perms.operations.view_analytics %}<a class="btn btn-light" href="{% url 'analytics' %}">Аналитика</a>{% endif %} <a class="btn btn-primary" href="{% url 'request_list' %}">Все заявки <span>→</span></a></div>
+</section>
+<section class="stats-grid">
+  <a class="stat-card stat-link" href="{% url 'request_list' %}?preset=new"><span class="stat-icon gold">✳</span><span class="stat-label">Новые заявки</span><strong>{{ new_count }}</strong><small>Ожидают обработки</small></a>
+  <a class="stat-card stat-link" href="{% url 'request_list' %}?preset=today&sort=visit"><span class="stat-icon">▦</span><span class="stat-label">На сегодня</span><strong>{{ today_count }}</strong><small>Бронирования на сегодня</small></a>
+  <a class="stat-card stat-link" href="{% url 'request_list' %}?date_from={{ today|date:'Y-m-d' }}&sort=visit"><span class="stat-icon">◷</span><span class="stat-label">Предстоящие</span><strong>{{ upcoming_count }}</strong><small>Все будущие посещения</small></a>
+  <a class="stat-card stat-link" href="{% url 'request_list' %}?preset=banquets"><span class="stat-icon">♧</span><span class="stat-label">Банкеты</span><strong>{{ banquet_count }}</strong><small>Активные заявки</small></a>
+</section>
+{% if unassigned_count %}
+<div class="notice-strip"><strong>{{ unassigned_count }} заявок без ответственного</strong><span>Закрепите заявки за сотрудниками, чтобы обращения не остались без обработки.</span><a class="btn btn-primary btn-sm" href="{% url 'request_list' %}?preset=unassigned">Посмотреть →</a></div>
+{% endif %}
+<div class="dash-grid">
+  <section class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">СЕГОДНЯ В ЗАЛЕ</p><h2>Посещения на сегодня</h2></div><a class="btn btn-light btn-sm" href="{% url 'request_list' %}?preset=today&sort=visit">Все →</a></div>
+    <div class="compact-list">
+      {% for item in today_requests %}
+      <a class="compact-item" href="{% url 'request_detail' item.pk %}">
+        <span class="compact-time">{{ item.visit_time|time:'H:i'|default:'—' }}</span>
+        <span class="compact-main"><b>{{ item.name }}</b><small>{{ item.get_service_display }} · {{ item.guests }} чел.{% if item.duration_minutes %} · {{ item.duration_label }}{% endif %}</small></span>
+        <span class="status status-{{ item.status }}">{{ item.get_status_display }}</span>
+      </a>
+      {% empty %}<p class="empty">На сегодня заявок нет.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">ТРЕБУЮТ ВНИМАНИЯ</p><h2>Новые заявки</h2></div><a class="btn btn-light btn-sm" href="{% url 'request_list' %}?preset=new">Все →</a></div>
+    <div class="compact-list">
+      {% for item in attention_requests %}
+      <div class="compact-item">
+        <span class="compact-time">{{ item.created_at|date:'d.m H:i' }}</span>
+        <a class="compact-main" href="{% url 'request_detail' item.pk %}"><b>{{ item.name }}</b><small>{{ item.get_service_display }}{% if item.visit_date %} · {{ item.visit_date|date:'d.m' }}{% endif %} · {{ item.phone }}</small></a>
+        {% if perms.operations.change_guestrequest %}
+        <form method="post" action="{% url 'take_request' item.pk %}">{% csrf_token %}<button class="btn btn-light btn-sm" type="submit">Взять себе</button></form>
+        {% endif %}
+      </div>
+      {% empty %}<p class="empty">Новых заявок нет — всё обработано.</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% if recent_changes is not None %}
+<section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">КОНТРОЛЬ ДЕЙСТВИЙ</p><h2>Последние изменения</h2></div><a class="btn btn-light btn-sm" href="{% url 'change_log' %}">Весь журнал →</a></div>
+  <div class="activity-list">
+    {% for entry in recent_changes %}
+      <div class="activity-item"><span class="activity-dot"></span><div class="activity-copy"><strong>{{ entry.summary }}</strong><p>{{ entry.actor|default:"Посетитель сайта" }}{% if entry.request %} · заявка №{{ entry.request_id }}{% endif %}</p></div><time>{{ entry.created_at|date:'d.m.Y H:i' }}</time></div>
+    {% empty %}<p class="empty">Записей пока нет.</p>{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

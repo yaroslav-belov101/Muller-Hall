@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="darkreader-lock">
+  <meta name="robots" content="noindex,nofollow">
+  <title>{% block title %}Панель сотрудников · Muller Hall{% endblock %}</title>
+  <link rel="icon" href="{% static 'photos/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=25">
+  <link rel="stylesheet" href="{% static 'css/staff-dark.css' %}?v=18">
+  <link rel="stylesheet" href="{% static 'css/crm.css' %}">
+  <link rel="stylesheet" href="{% static 'css/workspace-v31.css' %}?v=31">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="admin-body">
+  {% if request.user.is_authenticated %}
+  <aside class="sidebar">
+    <a class="side-brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark">M</span>
+      <span><b>MULLER HALL</b><small>ПАНЕЛЬ СОТРУДНИКОВ</small></span>
+    </a>
+    <nav class="side-nav" aria-label="Основная навигация">
+      <a href="{% url 'workspace' %}" class="{% if request.resolver_match.url_name == 'workspace' %}active{% endif %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18"/></svg><span>Рабочее место</span></a>
+      {% if perms.operations.view_guestrequest %}
+      <a href="{% url 'staff_overview' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>Обзор</span></a>
+      <a href="{% url 'request_list' %}" class="{% if request.resolver_match.url_name == 'request_list' or request.resolver_match.url_name == 'request_detail' %}active{% endif %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Заявки и бронирования</span><span class="nav-badge" id="new-request-count" title="Новые заявки"{% if not nav_new_count %} hidden{% endif %}>{{ nav_new_count|default:0 }}</span></a>
+      {% endif %}
+      {% if perms.operations.view_halltable %}
+      <a href="{% url 'hall' %}" class="{% if request.resolver_match.url_name == 'hall' %}active{% endif %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM6 7h4v4H6zM15 7l3 3-3 3-3-3zM6 16h12"/></svg><span>Схема зала</span></a>
+      {% endif %}
+      {% if perms.operations.view_menuitem %}
+      <a href="{% url 'staff_menu' %}" class="{% if request.resolver_match.url_name|slice:':10' == 'staff_menu' %}active{% endif %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg><span>Меню и стоп-лист</span></a>
+      {% endif %}
+      {% if perms.operations.view_customer %}<a href="{% url 'customer_list' %}" class="{% if request.resolver_match.url_name == 'customer_list' or request.resolver_match.url_name == 'customer_detail' %}active{% endif %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 100 10 5 5 0 000-10zM3 21v-2a7 7 0 0114 0v2"/></svg><span>Гости и CRM</span></a>{% endif %}
+      {% if perms.operations.view_analytics %}<a href="{% url 'analytics' %}" class="{% if request.resolver_match.url_name == 'analytics' %}active{% endif %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M8 16v-4h3v4zM13 16V6h3v10zM18 16V9h3v7z"/></svg><span>Аналитика</span></a>{% endif %}
+      {% if perms.operations.manage_staff %}<a href="{% url 'employees' %}" class="{% if request.resolver_match.url_name == 'employees' or request.resolver_match.url_name == 'employee_edit' or request.resolver_match.url_name == 'employee_add' %}active{% endif %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM7 9h4v4H7zM14 9h4M14 13h4"/></svg><span>Сотрудники</span></a>{% endif %}
+      {% if perms.operations.view_changelog %}
+      <a href="{% url 'change_log' %}" class="{% if request.resolver_match.url_name == 'change_log' %}active{% endif %}"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l4 2"/></svg><span>Журнал изменений</span></a>
+      {% endif %}
+      {% if request.user.is_superuser %}
+      <a href="/django-admin/"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg><span>Управление системой</span></a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="/" target="_blank" rel="noopener">↗ Открыть сайт</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">⇥ Выйти</button></form>
+    </div>
+  </aside>
+  {% endif %}
+  <main class="main-area {% if not request.user.is_authenticated %}main-area-login{% endif %}">
+    {% if request.user.is_authenticated %}
+    <header class="topbar">
+      {% if perms.operations.change_guestrequest %}<a class="btn btn-primary topbar-add" href="{% url 'request_new' %}">+ Заявка</a>{% endif %}
+      {% if perms.operations.view_bookingnotice %}<a href="{% url 'notifications' %}" class="btn btn-light notice-link" id="notice-link" aria-label="Уведомления">Уведомления <span class="notice-count" id="notice-count"{% if not nav_notice_count %} hidden{% endif %}>{{ nav_notice_count|default:0 }}</span></a>{% endif %}
+      <div class="user-chip"><span class="avatar">{{ request.user.username|slice:":1"|upper }}</span><span>{{ request.user.get_full_name|default:request.user.username }}<small>{{ staff_role|default:"Сотрудник" }}</small></span></div>
+      <form class="logout-mobile" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-light btn-sm" type="submit">Выйти</button></form>
+    </header>
+    {% endif %}
+    {% if messages %}<div class="messages">{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% block body %}{% endblock %}
+  </main>
+  <script src="{% static 'staff/staff.js' %}" defer></script>
+</body>
+</html>

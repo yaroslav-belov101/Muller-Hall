@@ -1,0 +1,60 @@
+from django.contrib import admin
+from django.urls import path, include
+from operations import guest_service, venue, workspace, views, menu_views, crm_views, staff_views, analytics_views
+from django.contrib.auth import views as auth_views
+from operations.auth import ThrottledLoginView
+
+admin.site.has_permission = lambda request: request.user.is_active and request.user.is_superuser
+
+urlpatterns = [
+    path("", views.public_home, name="home"),
+    path("privacy/", views.public_privacy, name="privacy"),
+    path("menu/", views.public_menu, name="menu"),
+    path("menu/photo/<int:pk>/<str:digest>/", menu_views.menu_photo, name="menu_photo"),
+    path("sitemap.xml", views.public_sitemap, name="sitemap"),
+    path("robots.txt", views.public_robots, name="robots"),
+    path("api/availability/", views.public_availability, name="public_availability"),
+    path("booking/status/<str:token>/", views.public_request_status, name="public_request_status"),
+    path("booking/status/<str:token>/cancel/", views.public_request_cancel, name="public_request_cancel"),
+    path("booking/status/<str:token>/move/", guest_service.reschedule, name="public_request_move"),
+    path("booking/status/<str:token>/calendar/", guest_service.calendar, name="public_request_calendar"),
+    path("api/requests/", views.create_public_request, name="create_public_request"),
+    path("staff/login/", ThrottledLoginView.as_view(), name="login"),
+    path("staff/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("staff/", workspace.workspace, name="dashboard"),
+    path("staff/settings/", venue.venue_settings, name="venue_settings"),
+    path("staff/workspace/", workspace.workspace, name="workspace"),
+    path("staff/overview/", views.dashboard, name="staff_overview"),
+    path("staff/analytics/", analytics_views.analytics, name="analytics"),
+    path("staff/analytics/export/", analytics_views.export, name="analytics_export"),
+    path("staff/new-count/", views.new_count, name="new_count"),
+    path("staff/customers/", crm_views.customer_list, name="customer_list"),
+    path("staff/customers/<int:pk>/", crm_views.customer_detail, name="customer_detail"),
+    path("staff/notifications/", crm_views.notifications, name="notifications"),
+    path("staff/notifications/<int:pk>/read/", crm_views.notice_read, name="notice_read"),
+    path("staff/notifications/read-all/", crm_views.notice_read_all, name="notice_read_all"),
+    path("staff/employees/", staff_views.employees, name="employees"),
+    path("staff/employees/add/", staff_views.employee_edit, name="employee_add"),
+    path("staff/employees/<int:pk>/", staff_views.employee_edit, name="employee_edit"),
+    path("staff/menu/", menu_views.staff_menu, name="staff_menu"),
+    path("staff/menu/structure/", menu_views.staff_menu_structure, name="staff_menu_structure"),
+    path("staff/menu/add/<str:kind>/", menu_views.staff_menu_edit, name="staff_menu_add"),
+    path("staff/menu/edit/<str:kind>/<int:pk>/", menu_views.staff_menu_edit, name="staff_menu_edit"),
+    path("staff/menu/delete/<str:kind>/<int:pk>/", menu_views.staff_menu_delete, name="staff_menu_delete"),
+    path("staff/menu/stop/<int:pk>/", menu_views.staff_menu_stop, name="staff_menu_stop"),
+    path("staff/menu/photo/<int:pk>/", menu_views.staff_menu_photo, name="staff_menu_photo"),
+    path("staff/requests/", views.request_list, name="request_list"),
+    path("staff/requests/new/", views.request_new, name="request_new"),
+    path("staff/requests/<int:pk>/", views.request_detail, name="request_detail"),
+    path("staff/requests/<int:pk>/status/", views.update_request_status, name="update_request_status"),
+    path("staff/requests/<int:pk>/take/", views.take_request, name="take_request"),
+    path("staff/requests/<int:pk>/table/", views.set_request_table, name="set_request_table"),
+    path("staff/hall/", views.hall, name="hall"),
+    path("staff/hall/snapshot/", views.hall_snapshot, name="hall_snapshot"),
+    path("staff/hall/seat/", views.hall_seat, name="hall_seat"),
+    path("staff/hall/save/", views.hall_save, name="hall_save"),
+    path("staff/changes/", views.change_log, name="change_log"),
+    path("staff/requests/export/", views.export_requests, name="export_requests"),
+    path("django-admin/login/", ThrottledLoginView.as_view()),  # вход в админку тоже с защитой от подбора
+    path("django-admin/", admin.site.urls),
+]

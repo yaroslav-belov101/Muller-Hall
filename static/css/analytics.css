@@ -1,0 +1,59 @@
+.analytics-intro { margin-bottom: 18px; }
+.analytics-filter { margin-bottom: 20px; }
+.analytics-form { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) auto; gap: 12px; align-items: end; }
+.analytics-form label { display: grid; gap: 7px; color: #b7bac2; font-size: 13px; font-weight: 600; min-width: 0; }
+.analytics-form input,.analytics-form select { width: 100%; min-width: 0; padding: 10px 12px; color: inherit; background: #101b2c; border: 1px solid #34465f; border-radius: 8px; min-height: 42px; }
+.analytics-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 13px; }
+.analytics-period { margin-left: auto; font-size: 13px; }
+.analytics-kpis { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-bottom: 20px; }
+.analytics-kpi { min-width: 0; background: #132034; border: 1px solid #263a54; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 7px; }
+.analytics-kpi span,.occupancy-summary span { color: #c2c3cb; font-size: 14px; }
+.analytics-kpi strong,.occupancy-summary strong { font-size: clamp(24px,3vw,34px); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; color: #f5f2e9; }
+.analytics-kpi small,.occupancy-summary p { color: #a4a8b0; font-size: 12px; line-height: 1.5; margin: 0; }
+.analytics-columns { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.analytics-heading { flex-wrap: wrap; gap: 10px; }
+.analytics-heading p { margin: 4px 0 0; font-size: 13px; }
+.chart-legend { display: flex; gap: 13px; flex-wrap: wrap; color: #b9bbc4; font-size: 12px; }
+.chart-legend span { display:flex; align-items:center; gap:6px; }
+.chart-legend i { width:11px; height:11px; border-radius:3px; display:inline-block; }
+.legend-bookings { background:#bd9659; }
+.legend-completed { background:#5aa99c; }
+.analytics-chart-scroll,.analytics-table-scroll { overflow-x:auto; max-width:100%; }
+.analytics-chart { display:flex; min-width:100%; width:max-content; gap:9px; padding:20px 2px 6px; }
+.chart-column { flex:1 0 36px; width: 36px; display:flex; flex-direction:column; gap:8px; text-align:center; }
+.chart-bars { height: 148px; display:flex; align-items:flex-end; justify-content:center; gap:3px; border-bottom:1px solid #344a64; background: repeating-linear-gradient(to top,transparent 0,transparent 36px,#26374c 36px,#26374c 37px); padding:0 2px; }
+.chart-bar-track { height:100%; width: 13px; display:flex; align-items:flex-end; }
+.chart-bar { width:100%; position:relative; border-radius:3px 3px 0 0; }
+.chart-bar span { font-size:10px; color:#d5d7dc; position:absolute; bottom:100%; left:50%; transform:translateX(-50%); }
+.chart-label { font-size:11px; color:#aeb2bc; white-space:nowrap; }
+.analytics-table { border-collapse:collapse; width:100%; font-size:13px; white-space:nowrap; }
+.analytics-table th,.analytics-table td { text-align:right; padding:11px 12px; border-bottom:1px solid #293b53; font-variant-numeric:tabular-nums; }
+.analytics-table th { color:#b5b8c2; font-size:12px; font-weight:600; background:#15253b; }
+.analytics-table th:first-child,.analytics-table td:first-child { text-align:left; }
+.analytics-table tbody tr:last-child td { border-bottom:0; }
+.analytics-table tbody tr:hover { background:#172a43; }
+.analytics-details { margin-top:16px; }
+.analytics-details summary { cursor:pointer; padding:10px 0; font-size:14px; font-weight:600; color:#dcb77a; }
+.status-stat { display:grid; grid-template-columns:100px minmax(0,1fr) 32px; align-items:center; gap:10px; margin:12px 0; font-size:13px; }
+.status-stat b { text-align:right; font-variant-numeric:tabular-nums; }
+.status-track { height:9px; border-radius:5px; background:#2b3c54; overflow:hidden; }
+.status-track div { height:100%; background:#bd9659; border-radius:5px; }
+.analytics-dl { margin:0; }
+.analytics-dl div { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid #293b53; align-items:center; }
+.analytics-dl dt { font-size:13px; color:#c2c3cb; }
+.analytics-dl dd { font-weight:700; white-space:nowrap; margin:0; }
+.analytics-note { font-size:12px; line-height:1.55; margin:12px 0 0; }
+.analytics-warning { border-left:3px solid #bd9659; background:#30291f; padding:10px 12px; color:#efd3a4; font-size:13px; border-radius:4px; }
+.occupancy-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.occupancy-summary>div { display:grid; gap:9px; align-content:start; padding:16px; background:#142338; border-radius:9px; }
+.occupancy-summary strong small { font-size:16px; font-weight:400; }
+.analytics-heat { width:100%; min-width:620px; border-collapse:separate; border-spacing:4px; text-align:center; table-layout:fixed; font-size:11px; }
+.analytics-heat th { font-weight:600; color:#b7bac2; padding:8px 0; }
+.analytics-heat td { border-radius:4px; padding:9px 0; font-variant-numeric:tabular-nums; }
+.heat-0 { background:#25374e; color:#c0c6d0; }.heat-1 { background:#334d45; color:#d7e8df; }.heat-2 { background:#3d6c57; color:#fff; }.heat-3 { background:#44886b; color:#fff; }.heat-4 { background:#6ebd97; color:#11251c; }.heat-closed { background:transparent; color:#888d98; }
+.analytics-login { display:block; font-size:11px; color:#a4a8b0; }
+.analytics-empty { color:#b7bac2; padding:28px 8px; text-align:center; }
+@media(max-width:850px) { .analytics-form { grid-template-columns:repeat(2,minmax(0,1fr)); }.analytics-columns {grid-template-columns:1fr;}.analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}.analytics-period{margin-left:0;width:100%;} }
+@media(max-width:470px) { .analytics-form {grid-template-columns:1fr;}.analytics-kpis{gap:9px;}.analytics-kpi{padding:12px;}.analytics-kpi span{font-size:12px;}.analytics-kpi small{font-size:11px;}.occupancy-summary{grid-template-columns:1fr;}.analytics-intro{flex-wrap:wrap;}.analytics-intro .btn{width:100%;} }
+
+.analytics-columns > .panel{min-width:0}.analytics-table-scroll:focus-visible,.analytics-chart-scroll:focus-visible{outline:2px solid #dcb77a;outline-offset:3px}.analytics-kpi:hover{border-color:#344a64}

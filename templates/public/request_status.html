@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="strict-origin">
+  <title>Статус заявки — Muller Hall</title>
+  <link rel="icon" href="{% static 'photos/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'site/style.css' %}">
+  <link rel="stylesheet" href="{% static 'site/booking.css' %}">
+</head>
+<body class="status-page">
+  <main class="status-card">
+    <a class="brand" href="{% url 'home' %}"><span class="brand__symbol">M</span><span class="brand__text"><strong>MULLER HALL</strong></span></a>
+    <h1>Статус заявки</h1>
+    <div class="status-badge status-{{ item.status }}">{{ item.get_status_display }}</div>
+    {% if item.status == 'new' or item.status == 'in_progress' %}<p>Администратор уточняет детали. Дождитесь подтверждения.</p>
+    {% elif item.status == 'confirmed' %}<p>Ваша заявка подтверждена. Ждём вас!</p>
+    {% elif item.status == 'cancelled' %}<p>Заявка отменена. Для нового посещения отправьте новую заявку.</p>
+    {% else %}<p>Спасибо, что выбрали Muller Hall.</p>{% endif %}
+    <dl class="booking-summary">
+      <div><dt>Услуга</dt><dd>{{ item.get_service_display }}</dd></div>
+      <div><dt>Дата</dt><dd>{{ item.visit_date|date:"d.m.Y"|default:"Уточняется" }}</dd></div>
+      <div><dt>Время</dt><dd>{{ item.visit_time|time:"H:i"|default:"Уточняется" }}{% if item.visit_time.hour < 4 %} (+1 день){% endif %}</dd></div>
+      <div><dt>Гостей</dt><dd>{{ item.guests }}</dd></div>
+      {% if item.duration_minutes %}<div><dt>Продолжительность</dt><dd>{{ item.get_duration_minutes_display }}</dd></div>{% endif %}
+    </dl>
+    {% if error %}<p role="alert" class="form-error">{{ error }}</p>{% endif %}
+    {% if item.status == 'confirmed' and item.visit_date and item.visit_time %}<p><a class="button button--ghost" href="{% url 'public_request_calendar' token %}">Добавить в календарь (.ics)</a></p>{% endif %}
+    {% if can_move %}<details><summary>Перенести визит</summary><form method="post" action="{% url 'public_request_move' token %}" class="status-cancel">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><label>Новая дата <input type="date" name="date" required></label><label>Новое время <input type="time" name="time" step="1800" required></label><p>При успешном переносе потребуется повторное подтверждение администратора. Если время занято, прежняя бронь сохранится.</p><button class="button button--full" type="submit">Перенести</button></form></details>{% endif %}
+    {% if can_cancel %}<form method="post" action="{% url 'public_request_cancel' token %}" class="status-cancel">
+      {% csrf_token %}<input type="hidden" name="version" value="{{ version }}">
+      <label><input type="checkbox" name="confirm" value="yes" required> Подтверждаю, что хочу отменить посещение.</label>
+      <button class="button button--ghost button--full" type="submit">Отменить заявку</button>
+    </form>{% endif %}
+    <p class="form-note">Сохраните эту ссылку и не передавайте её посторонним. Статус обновится при перезагрузке страницы. Ссылка действует 120 дней после отправки.</p>
+    <div class="status-actions"><a class="button" href="tel:+78362513330">Связаться с администратором</a><a class="button button--ghost" href="{% url 'home' %}">На главную</a></div>
+  </main>
+</body>
+</html>

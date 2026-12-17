@@ -1,0 +1,80 @@
+/* Menu management — same staff palette and responsive layout. */
+.menu-admin-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.menu-admin-intro h1{margin-top:8px}
+.menu-admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.menu-admin-tabs{display:flex;gap:20px;margin:0 0 20px;border-bottom:1px solid var(--line)}
+.menu-admin-tabs a{padding:10px 3px 13px;color:var(--muted);font-size:14px;font-weight:700;border-bottom:2px solid transparent}
+.menu-admin-tabs a[aria-current=page]{color:#87bfff;border-color:#469bff}
+.menu-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.menu-metric{display:flex;flex-direction:column;justify-content:space-between;gap:7px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#111e30;color:var(--ink);min-width:0}
+.menu-metric:hover,.menu-metric.selected{border-color:#4984bd;background:#152a44}
+.menu-metric span{font-size:12px;font-weight:700;color:#9eb4cf}
+.menu-metric strong{font-size:27px;line-height:1.2;font-variant-numeric:tabular-nums}
+.menu-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}
+.menu-dot.available{background:#49d39b}.menu-dot.stopped{background:#ffbc67}.menu-dot.hidden-state{background:#9caabe}
+.menu-admin-panel{padding:18px}
+.menu-admin-filters{display:grid;grid-template-columns:minmax(170px,1.3fr) repeat(3,minmax(120px,1fr));gap:12px;align-items:end}
+.menu-admin-filters label,.menu-edit-field>label{display:flex;flex-direction:column;gap:6px;color:#b8cce4;font-size:12px;font-weight:700;min-width:0}
+.menu-admin-filters input,.menu-admin-filters select,.menu-edit-field>input:not([type=checkbox]),.menu-edit-field>select,.menu-edit-field>textarea{width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:14px}
+.menu-admin-filters .menu-admin-actions{grid-column:1/-1}
+.menu-admin-items{display:grid;gap:0}
+.menu-admin-item{display:grid;grid-template-columns:64px minmax(160px,1fr) minmax(100px,.36fr) minmax(95px,.38fr) minmax(100px,auto);align-items:center;gap:12px;padding:13px 0;border-top:1px solid #263951}
+.menu-thumb{object-fit:cover;border-radius:9px;background:#162337;width:64px;height:64px;border:1px solid #2a405d}
+.menu-thumb-empty{display:grid;place-items:center;color:#7286a1;font-size:20px}
+.menu-admin-item-name,.menu-admin-status,.structure-section>div:first-child{min-width:0}
+.menu-admin-item-name strong,.structure-section strong{font-size:14px;overflow-wrap:anywhere;display:block}
+.menu-admin-item-name small,.menu-admin-status small,.structure-section small{display:block;color:#9aabc2;font-size:11px;line-height:1.5;margin-top:3px;overflow-wrap:anywhere}
+.menu-admin-price{font-size:14px;font-weight:800;white-space:normal;overflow-wrap:anywhere}
+.menu-admin-price .muted{font-size:11px;font-weight:500}
+.menu-state{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap;line-height:1.3}
+.menu-state.available{background:#14362e;color:#a6e9c8}.menu-state.stopped{background:#402f1d;color:#ffd69d}.menu-state.hidden-state{background:#293549;color:#c3d1e4}
+.menu-row-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.menu-row-actions .btn{min-height:36px;font-size:11px;padding-inline:11px}
+.menu-row-actions form{margin:0}
+.menu-row-actions .menu-stop{border-color:#785336;color:#ffd19a}
+.menu-row-actions .menu-resume{border-color:#326b54;color:#91e6be}
+.menu-structure{display:grid;gap:16px}
+.structure-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px}
+.structure-heading h2{font-size:20px;margin-bottom:8px;overflow-wrap:anywhere}
+.structure-heading p{margin:0 0 8px;font-size:13px}
+.structure-section{display:grid;grid-template-columns:minmax(160px,1fr) minmax(105px,auto) minmax(120px,auto);gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
+.structure-section .menu-state{justify-self:start}
+.menu-edit-panel{max-width:900px}
+.menu-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
+.menu-edit-field{min-width:0;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.menu-edit-field.wide{grid-column:1/-1}
+.menu-edit-field textarea{resize:vertical;min-height:110px}
+.menu-edit-field small{font-size:12px}
+.menu-edit-field .menu-edit-checkbox{display:flex;flex-direction:row;align-items:center;gap:9px;font-size:14px;min-height:34px}
+.menu-edit-checkbox input{width:18px;height:18px;flex:none;accent-color:#368ded}
+.menu-current-photo{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.menu-current-photo img{width:130px;height:100px;border-radius:9px;object-fit:cover}
+.menu-edit-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;padding-top:20px;margin-top:20px;border-top:1px solid var(--line)}
+.menu-edit-form .errorlist{list-style:none;padding:0;margin:0;color:#ff9caa;font-size:12px}
+.menu-edit-form>.errorlist{margin-bottom:18px}
+.menu-delete-link{color:#ffa5a8;text-decoration:underline;font-weight:700;font-size:13px}
+.menu-danger{background:#9d3541;color:white}
+@media(max-width:1100px){
+  .menu-admin-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .menu-admin-item{grid-template-columns:58px minmax(100px,1fr) minmax(70px,.4fr) minmax(95px,.5fr);gap:10px}
+  .menu-admin-item .menu-row-actions{grid-column:2/-1;justify-content:flex-start}
+  .menu-thumb{width:58px;height:58px}
+  .structure-section{grid-template-columns:minmax(0,1fr) auto}
+  .structure-section .menu-row-actions{grid-column:1/-1;justify-content:flex-start}
+}
+@media(max-width:650px){
+  .menu-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .menu-metric{padding:11px 12px}
+  .menu-admin-panel{padding:13px}
+  .menu-admin-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .menu-admin-filters label:first-child{grid-column:1/-1}
+  .menu-admin-item{grid-template-columns:52px minmax(0,1fr) auto;gap:8px;padding:12px 0}
+  .menu-thumb{width:52px;height:52px}
+  .menu-admin-price{font-size:13px;text-align:right;max-width:95px}
+  .menu-admin-status{grid-column:2/3}
+  .menu-admin-item .menu-row-actions{grid-column:2/-1}
+  .menu-edit-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  .menu-edit-field.wide{grid-column:auto}
+  .structure-section .menu-state{max-width:125px;white-space:normal}
+}
+.menu-metric,.menu-admin-tabs a{text-decoration:none}

@@ -1,0 +1,12 @@
+/* Independent scrolling keeps all staff navigation accessible. */
+@media (min-width: 721px){
+.sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:18px 14px;gap:12px}
+.sidebar .side-brand,.sidebar .sidebar-bottom,.sidebar .side-nav{flex-shrink:0}
+.sidebar .side-brand{padding-bottom:18px}.sidebar .side-nav{margin-top:0;gap:4px}
+.sidebar .side-nav a{padding:10px 9px}.sidebar .sidebar-bottom{margin-top:auto}
+.main-area{padding-inline:clamp(16px,2.4vw,36px)}
+}
+@media(max-width:720px){.sidebar .side-nav{overflow-x:auto!important;overscroll-behavior-x:contain;scrollbar-width:thin;justify-content:flex-start}.sidebar .side-nav a{flex:0 0 86px;min-width:86px}.sidebar .side-nav a[href="/django-admin/"]{display:flex}.sidebar .side-nav a span{overflow-wrap:anywhere}}
+.work-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:24px;margin-bottom:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(120deg,var(--white),var(--paper))}
+.work-hero h1{font-size:clamp(25px,3vw,34px);margin:6px 0}.work-hero p:last-child{color:var(--muted);margin:0}.work-status{border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--muted);font-weight:700}.work-status.on{color:#8ce4b5;border-color:#377958;background:#16382b}
+.work-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;align-items:start}.work-panel{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 24px #0002}.work-panel h2{margin:0 0 16px;font-size:17px}.work-panel p{line-height:1.55}.work-panel form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.work-panel select{max-width:100%;min-height:42px;flex:1 1 130px}.work-panel .btn{min-height:40px}.work-panel p>a{display:block;border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--ink);text-decoration:none}.work-panel p>a:hover{border-color:var(--gold);color:var(--gold)}.work-person{border-top:1px solid var(--line);padding-top:14px;font-size:15px}.work-wide{grid-column:1/-1}.work-shift{border-top:3px solid var(--gold)}

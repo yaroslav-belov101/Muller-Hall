@@ -1,0 +1,75 @@
+{% extends 'operations/base.html' %}
+{% block title %}Заявка №{{ item.pk }} · Muller Hall{% endblock %}
+{% block page_heading %}Карточка заявки №{{ item.pk }}{% endblock %}
+{% block body %}
+<div class="breadcrumbs"><a class="btn btn-light btn-sm" href="{% url 'request_list' %}">← К списку заявок</a></div>
+{% if stale %}<div class="alert alert-warning stale-banner" role="alert"><b>Заявку только что изменили.</b> {{ stale.who }} сохранил(а) правки в {{ stale.when|time:'H:i' }}. Ваши данные не сохранены и показаны в форме ниже; актуальные значения — в карточке сверху. Проверьте их и сохраните ещё раз, если правки всё ещё нужны.</div>{% endif %}
+{% if conflicts %}<div class="alert alert-warning conflict-box" role="status"><b>Пересечение по столу «{{ item.table }}»:</b>
+  <ul>{% for c in conflicts %}<li><a href="{{ c.url }}">{{ c.text }}</a>{% if c.unknown %} <small>(проверьте время вручную)</small>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+{% if not can_change %}<div class="readonly-banner">Режим просмотра: для вашей роли редактирование заявок недоступно.</div>{% endif %}
+
+<section class="panel request-summary">
+  <div class="summary-main">
+    <p class="eyebrow">ЗАЯВКА №{{ item.pk }} · {{ item.get_service_display|upper }}{% if item.is_walkin %} <span class="badge-walkin">Без брони</span>{% endif %}</p>
+    <h2>{{ item.name }}</h2>
+    <div class="summary-facts">
+      {% if item.phone %}<a class="fact fact-call" href="tel:{{ item.phone }}">☎ {{ item.phone }}</a>{% endif %}
+      <span class="fact">▦ {{ item.visit_date|date:'d.m.Y'|default:'Дата не указана' }}{% if item.visit_time %}, {{ item.visit_time|time:'H:i' }}{% endif %}</span>
+      <span class="fact">♙ {{ item.guests }} чел.{% if item.duration_minutes %} · {{ item.duration_label }}{% endif %}</span>
+      {% if item.table %}<a class="fact" href="{% url 'hall' %}?date={{ item.visit_date|date:'Y-m-d' }}&table={{ item.table_id }}">▥ {{ item.table }}</a>{% endif %}
+      {% if item.event_type %}<span class="fact">✳ {{ item.event_type }}</span>{% endif %}
+      <span class="fact">⚑ {% if item.assigned_to %}{{ item.assigned_to.get_full_name|default:item.assigned_to.username }}{% else %}Не назначен{% endif %}</span>
+    </div>
+    {% if item.comment %}<blockquote class="guest-comment"><small>Комментарий гостя</small>{{ item.comment|linebreaksbr }}</blockquote>{% endif %}
+  </div>
+  <div class="summary-actions">
+    <span class="status status-{{ item.status }} status-lg">{{ item.get_status_display }}</span>
+    {% if can_change %}<a class="btn btn-primary btn-sm" href="#booking-edit">✎ Редактировать бронь</a>{% endif %}
+    {% if can_change %}
+    <div class="quick-actions">
+      {% if item.assigned_to_id != request.user.id %}<form method="post" action="{% url 'take_request' item.pk %}">{% csrf_token %}<button class="btn btn-primary btn-sm" type="submit">Взять себе</button></form>{% endif %}
+      {% for value, label in statuses %}{% if value != item.status %}
+      <form method="post" action="{% url 'update_request_status' item.pk %}">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="status" value="{{ value }}"><button class="btn btn-light btn-sm {% if value == 'cancelled' %}btn-danger{% endif %}" type="submit" {% if value == 'cancelled' %}data-confirm="Отменить заявку №{{ item.pk }}?"{% endif %}>→ {{ label }}</button></form>
+      {% endif %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="detail-grid">
+  <div class="panel" id="booking-edit">
+    <div class="panel-heading"><div><p class="eyebrow">ДАННЫЕ БРОНИРОВАНИЯ</p><h2>Редактирование брони</h2><p class="muted">Измените данные гостя, дату, время, продолжительность, стол и ответственного. Изменения попадут в журнал.</p></div></div>
+    <form method="post" class="stack-form form-grid">{% csrf_token %}
+      <input type="hidden" name="version" value="{{ version }}">
+      {{ form.as_p }}
+      {% if can_change %}<label class="conflict-confirm"><input type="checkbox" name="confirm_conflict" value="1"> Разрешить пересечение с другой бронью (только после проверки)</label>{% endif %}
+      {% if can_change %}<button class="btn btn-primary form-submit" type="submit">Сохранить изменения</button>{% endif %}
+    </form>
+  </div>
+  <aside class="panel detail-side">
+    {% if can_change %}
+    <p class="eyebrow">ОТВЕТСТВЕННЫЙ И СТАТУС</p><h3>Быстрое назначение</h3>
+    <form method="post" action="{% url 'update_request_status' item.pk %}" class="stack-form">{% csrf_token %}
+      <input type="hidden" name="version" value="{{ version }}">
+      <label>Статус<select name="status">{% for value,label in statuses %}<option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Ответственный<select name="assigned_to"><option value="">Не назначен</option>{% for staff in staff_users %}<option value="{{ staff.pk }}" {% if item.assigned_to_id == staff.pk %}selected{% endif %}>{{ staff.get_full_name|default:staff.username }}</option>{% endfor %}</select></label>
+      <label class="conflict-confirm"><input type="checkbox" name="confirm_conflict" value="1"> Подтвердить пересечение при изменении статуса</label>
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+    </form>
+    {% endif %}
+    {% if item.customer_id and perms.operations.view_customer %}<a class="btn btn-light" href="{% url 'customer_detail' item.customer_id %}">Карточка гостя в CRM</a>{% endif %}
+    {% if guest_status_link %}<div class="status-link-box"><label for="guest-status-url">Ссылка гостя на статус и отмену</label><input id="guest-status-url" type="text" value="{{ guest_status_link }}" readonly><button class="btn btn-light btn-sm" type="button" data-copy="guest-status-url">Копировать ссылку</button><small class="muted">Передавайте только самому гостю.</small></div>{% endif %}
+    <div class="detail-meta"><span>Создана</span><b>{{ item.created_at|date:'d.m.Y H:i' }}</b><span>Последнее изменение</span><b>{{ item.updated_at|date:'d.m.Y H:i' }}</b><span>Согласие на ПДн</span><b>{% if item.consent_at %}{{ item.consent_at|date:'d.m.Y H:i' }}{% else %}не зафиксировано{% endif %}</b></div>
+  </aside>
+</section>
+
+<section class="panel">
+  <div class="panel-heading"><div><p class="eyebrow">АУДИТ</p><h2>История этой заявки</h2></div>{% if perms.operations.view_changelog %}<a class="btn btn-light btn-sm" href="{% url 'change_log' %}?q={{ item.name|urlencode }}">Весь журнал →</a>{% endif %}</div>
+  <div class="activity-list">
+    {% for entry in history %}
+      <article class="activity-item"><span class="activity-dot"></span><div class="activity-copy"><strong>{{ entry.summary }}</strong><p>{{ entry.actor|default:"Посетитель сайта" }} · {{ entry.get_action_display }}</p>
+      {% if entry.changes %}<ul class="change-details">{% for field, values in entry.changes.items %}<li><b>{{ field }}:</b> {{ values.было }} <span>→</span> {{ values.стало }}</li>{% endfor %}</ul>{% endif %}</div><time>{{ entry.created_at|date:'d.m.Y H:i' }}</time></article>
+    {% empty %}<p class="empty">История изменений пока пуста.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

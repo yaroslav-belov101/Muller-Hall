@@ -1,0 +1,9 @@
+{% extends 'operations/base.html' %}
+{% block title %}Вход для сотрудников · Muller Hall{% endblock %}
+{% block body %}
+<div class="login-wrap"><div class="login-card"><div class="brand-mark">M</div><p class="eyebrow">MULLER HALL · STAFF</p><h1>Вход в систему</h1><p class="muted">Панель доступна только авторизованным сотрудникам.</p>
+<form method="post" class="stack-form">{% csrf_token %}
+{% if locked %}<div class="alert alert-error" role="alert">Слишком много неудачных попыток входа. Подождите {{ lock_minutes }} мин. и попробуйте снова.</div>{% elif form.errors %}<div class="alert alert-error" role="alert">Неверный логин или пароль. Попробуйте ещё раз.</div>{% endif %}
+<input type="hidden" name="next" value="{{ next }}">
+<label>Логин {{ form.username }}</label><label>Пароль {{ form.password }}</label><button class="btn btn-primary" type="submit">Войти в панель <span>→</span></button></form><a class="back-link" href="/">← Вернуться на сайт</a></div></div>
+{% endblock %}

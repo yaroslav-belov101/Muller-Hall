@@ -1,0 +1,8 @@
+{% extends 'operations/base.html' %}
+{% block title %}Настройки заведения{% endblock %}
+{% block body %}
+<h1>Настройки заведения</h1><p>Изменения применяются к новым заявкам. Существующие брони не отменяются автоматически.</p>
+<section><h2>График и правила</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-primary" name="action" value="policy">Сохранить</button></form></section>
+<section><h2>Особые даты и закрытые зоны</h2><p>Укажите часы работы на эту дату или оставьте поле пустым для полного закрытия. Для частичного закрытия укажите часы и выберите ресурсы.</p><form method="post">{% csrf_token %}{{ exception.as_p }}<button class="btn btn-primary" name="action" value="exception">Добавить дату</button></form>
+{% for e in exceptions %}<article><h3>{{ e.day|date:'d.m.Y' }} · {{ e.hours|default:'Закрыто' }}</h3><p>{{ e.reason }}</p><p>{% for t in e.closed_tables.all %}{{ t.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</p><form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ e.pk }}"><button class="btn btn-light" name="action" value="delete">Удалить исключение</button></form></article>{% empty %}<p>Нет исключений.</p>{% endfor %}</section>
+{% endblock %}

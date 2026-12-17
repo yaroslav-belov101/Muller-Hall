@@ -1,0 +1,22 @@
+{% extends 'operations/base.html' %}
+{% block title %}Гости и CRM · Muller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><h1>Гости и CRM</h1><p class="muted">История обращений по контактному номеру. Совпадение номера не подтверждает личность гостя.</p></div></section>
+<div class="crm-metrics"><a class="crm-metric" href="{% url 'customer_list' %}"><span>Карточки гостей</span><strong>{{ total }}</strong></a><a class="crm-metric" href="?filter=regular"><span>Постоянные гости</span><strong>{{ regular }}</strong></a></div>
+<section class="panel">
+  <form method="get" class="filters crm-search"><input type="search" name="q" value="{{ q }}" placeholder="Имя или телефон" aria-label="Поиск гостя" maxlength="180"><select name="filter" aria-label="Тип гостя"><option value="">Все гости</option><option value="regular"{% if subset == 'regular' %} selected{% endif %}>Постоянные</option></select><button class="btn btn-primary" type="submit">Найти</button><a class="btn btn-light" href="{% url 'customer_list' %}">Сбросить</a></form>
+  <div class="crm-rows">
+    {% for customer in page %}
+    <article class="crm-row">
+      <div class="crm-identity"><span class="avatar">{{ customer.guest_name|slice:":1"|upper }}</span><div><strong>{{ customer.guest_name }}</strong><small>{{ customer.guest_phone }}</small>{% if customer.favorite or customer.completed >= 2 %}<span class="crm-tag">Постоянный гость</span>{% endif %}</div></div>
+      <div><small>Заявок</small><b>{{ customer.total_visits }}</b></div>
+      <div><small>Завершённых</small><b>{{ customer.completed }}</b></div>
+      <div><small>Последний визит</small><b>{{ customer.last_visit|date:"d.m.Y"|default:"—" }}</b></div>
+      <a class="btn btn-light btn-sm" href="{% url 'customer_detail' customer.pk %}">Карточка</a>
+    </article>
+    {% empty %}<p class="empty">Гости не найдены.</p>{% endfor %}
+  </div>
+  <p class="result-count">Найдено: {{ page.paginator.count }}</p>
+  {% include 'operations/_pagination.html' %}
+</section>
+{% endblock %}

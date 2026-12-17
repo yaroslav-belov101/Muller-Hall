@@ -1,0 +1,109 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171411">
+  <meta name="description" content="Muller Hall в Йошкар-Оле: ресторан «Фрау Мюллер», боулинг, бильярд, детская комната, банкеты и вечерние мероприятия. Ленинский проспект, 6.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Muller Hall — территория отдыха в Йошкар-Оле">
+  <meta property="og:description" content="Вкусная кухня, развлечения и события в одном месте. Ждём вас на Ленинском проспекте, 6.">
+  <meta property="og:image" content="{% static 'photos/muller-hall-exterior.webp' %}">
+  <title>Muller Hall — ресторан, боулинг и отдых в Йошкар-Оле</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="{% static 'photos/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'site/style.css' %}">
+  <link rel="stylesheet" href="{% static 'site/booking.css' %}">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"Restaurant",
+    "name":"Muller Hall",
+    "address":{"@type":"PostalAddress","streetAddress":"Ленинский проспект, 6","addressLocality":"Йошкар-Ола","addressRegion":"Республика Марий Эл","addressCountry":"RU"},
+    "telephone":["+7-8362-51-33-30","+7-964-861-33-30"],
+    "servesCuisine":["Баварская кухня","Австрийская кухня"],
+    "sameAs":["https://vk.com/mullerhall_12"],
+    "hasMenu":"{{ request.scheme }}://{{ request.get_host }}{% url 'menu' %}",
+    "acceptsReservations":{{ online_enabled|yesno:"true,false" }}
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Muller Hall — главная">
+        <span class="brand__symbol">M</span>
+        <span class="brand__text"><strong>MULLER HALL</strong><small>ТЕРРИТОРИЯ ОТДЫХА</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
+      <nav class="main-nav" id="main-nav" aria-label="Главная навигация">
+        <a href="#about">О нас</a><a href="#experiences">Развлечения</a><a href="#restaurant">Ресторан</a><a href="#events">Афиша</a><a href="#banquets">Банкеты</a><a href="#contacts">Контакты</a>
+      </nav>
+      <div class="header-contacts"><a class="header-phone" href="tel:+78362513330">+7 (8362) 51-33-30</a><a class="button button--small" href="#booking">Забронировать</a></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__image" role="img" aria-label="Здание развлекательного центра Muller Hall в Йошкар-Оле"></div>
+      <div class="hero__shade"></div>
+      <div class="container hero__content">
+        <p class="eyebrow"><span></span> Йошкар-Ола · Ленинский проспект,&nbsp;6</p>
+        <h1 id="hero-title">Muller Hall —<br><em>территория</em> ярких впечатлений</h1>
+        <p class="hero__lead">Встречайтесь, отдыхайте и празднуйте. Ресторан «Фрау Мюллер», боулинг, бильярд и события для хорошей компании — под одной крышей.</p>
+        <div class="hero__actions"><a class="button" href="#booking">Забронировать <span aria-hidden="true">↗</span></a><a class="button button--ghost" href="{% url 'menu' %}">Открыть меню</a></div>
+        <div class="hero__facts" aria-label="Ключевые особенности"><div><strong>4</strong><span>рабочие дорожки<br>для боулинга</span></div><i></i><div><strong>Пт · Сб</strong><span>вечерние события<br>и живая музыка</span></div><i></i><div><strong>График</strong><span>актуальные часы<br>в контактах</span></div></div>
+      </div>
+      <a class="hero__scroll" href="#about"><span>Листайте вниз</span><b>↓</b></a>
+    </section>
+
+    <section class="intro section" id="about">
+      <div class="container intro__grid">
+        <div class="intro__heading"><p class="eyebrow">Добро пожаловать в Muller Hall</p><h2>Больше, чем<br><em>просто отдых</em></h2></div>
+        <div class="intro__copy"><p class="intro__accent">Место, где гастрономические впечатления встречаются с развлечениями.</p><p>Muller Hall создан для встреч, которые хочется повторить. Загляните на ужин в ресторан «Фрау Мюллер», соберите друзей на боулинг или устройте праздник, который объединит близких и коллег.</p><p>Выбирайте свой формат отдыха — а атмосферу и гостеприимство мы оставим за собой.</p><a class="text-link" href="#experiences">Открыть все возможности <span>↗</span></a></div>
+      </div>
+      <div class="container value-grid"><article><span class="value-number">01</span><h3>Вкус Европы</h3><p>Баварские и австрийские гастрономические традиции в ресторане «Фрау Мюллер».</p></article><article><span class="value-number">02</span><h3>Время вместе</h3><p>Боулинг, бильярд и пространство для семейного отдыха.</p></article><article><span class="value-number">03</span><h3>Энергия вечера</h3><p>Дискотеки и живая музыка по пятницам и субботам.</p></article><article><span class="value-number">04</span><h3>Повод собраться</h3><p>Банкетный зал для важных дат, дружеских встреч и корпоративов.</p></article></div>
+    </section>
+
+    <section class="experiences section section--dark" id="experiences">
+      <div class="container"><div class="section-heading"><div><p class="eyebrow">Найдите свой формат</p><h2>Каждый найдёт<br><em>занятие по душе</em></h2></div><p>От неспешного ужина до шумной вечеринки — соберите свой идеальный вечер в Muller Hall.</p></div>
+        <div class="experience-grid">
+          <article class="experience-card experience-card--restaurant"><div class="experience-card__number">01 / ВКУС</div><div><h3>Ресторан<br>«Фрау Мюллер»</h3><p>Баварская и австрийская кухня для тех, кто ценит вкус и атмосферу.</p><a href="#restaurant">О ресторане <span>↗</span></a></div></article>
+          <article class="experience-card experience-card--bowling"><div class="experience-card__number">02 / ИГРА</div><div><h3>Боулинг</h3><p>Соберите команду и устройте дружеское соревнование. 4 дорожки доступны для игры.</p><a href="#booking" data-service="bowling">Оставить заявку <span>↗</span></a></div></article>
+          <article class="experience-card experience-card--billiards"><div class="experience-card__number">03 / АЗАРТ</div><div><h3>Бильярд</h3><p>Неспешная партия, точный удар и приятная компания.</p><a href="#booking" data-service="billiards">Оставить заявку <span>↗</span></a></div></article>
+          <article class="experience-card experience-card--kids"><div class="experience-card__number">04 / СЕМЬЯ</div><div><h3>Детская комната</h3><p>Пока взрослые отдыхают, маленьким гостям тоже есть чем заняться.</p><a href="{% url 'menu' %}#kids">Детское меню <span>↗</span></a></div></article>
+          <article class="experience-card experience-card--night"><div class="experience-card__number">05 / МУЗЫКА</div><div><h3>Вечеринки</h3><p>Пятницы и субботы — время музыки, танцев и встреч.</p><a href="#events">Смотреть афишу <span>↗</span></a></div></article>
+          <article class="experience-card experience-card--banquet"><div class="experience-card__number">06 / СОБЫТИЯ</div><div><h3>Банкеты</h3><p>Дни рождения, свадьбы, выпускные и корпоративные встречи.</p><a href="#banquets">Организовать праздник <span>↗</span></a></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="restaurant section" id="restaurant">
+      <div class="container restaurant__grid"><div class="restaurant__visual"><div class="restaurant__photo"></div><div class="restaurant__stamp">FRAU<br><b>MÜLLER</b><small>РЕСТОРАН</small></div></div><div class="restaurant__content"><p class="eyebrow">Ресторан «Фрау Мюллер»</p><h2>Вкус, который<br><em>собирает вместе</em></h2><p>Откройте для себя баварскую и австрийскую кухню в уютной атмосфере ресторана. Здесь приятно провести семейный обед, встретиться с друзьями или продолжить особенный вечер.</p><p>Посмотрите актуальное меню и выберите блюда для своего следующего визита. Актуальные предложения и стоимость бизнес-ланча смотрите в меню.</p><div class="hero__actions"><a class="button" href="#booking" data-service="table">Забронировать столик <span>↗</span></a><a class="button button--ghost" href="{% url 'menu' %}">Смотреть меню <span>↗</span></a></div></div></div>
+    </section>
+
+    <section class="events section section--warm" id="events"><div class="container"><div class="section-heading"><div><p class="eyebrow">Планы на вечер</p><h2>Афиша <em>Muller Hall</em></h2></div><p>По пятницам и субботам в Muller Hall проходят дискотеки и вечера с живой музыкой. Следите за анонсами специальных событий.</p></div><div class="event-feature"><div class="event-feature__date"><strong>ПТ</strong><span>КАЖДУЮ НЕДЕЛЮ</span></div><div class="event-feature__body"><p class="eyebrow">Пятница и суббота · 18+</p><h3>Вечер начинается здесь</h3><p>Музыка, танцы и атмосфера, ради которой хочется задержаться подольше.</p></div><a class="event-feature__link" href="https://vk.com/mullerhall_12" target="_blank" rel="noopener">Следить за анонсами <span>↗</span></a></div><p class="content-note">Даты, программа, возрастные ограничения и условия посещения отдельных мероприятий уточняйте в официальном сообществе.</p></div></section>
+
+    <section class="banquets section" id="banquets"><div class="container banquet__grid"><div class="banquet__content"><p class="eyebrow">Ваш повод — наша забота</p><h2>Праздники,<br><em>которые остаются</em><br>в памяти</h2><p>День рождения, свадьба, выпускной или корпоратив — разделите важный момент с теми, кто дорог. Расскажите нам о своём событии, и мы поможем обсудить формат праздника.</p><div class="tag-list"><span>Дни рождения</span><span>Свадьбы</span><span>Корпоративы</span><span>Выпускные</span><span>Детские праздники</span></div><p class="content-note">Вместимость зала, меню, минимальный чек и условия депозита уточняются у администратора.</p></div>
+      <form class="form-card" id="banquet-form"><div class="hp" aria-hidden="true"><input type="text" name="hp_field" tabindex="-1" autocomplete="off"></div><div class="form-card__top"><span>01 — ЗАЯВКА</span><span>БАНКЕТЫ</span></div><h3>Расскажите<br>о вашем событии</h3><label>Ваше имя<input name="name" autocomplete="name" placeholder="Как к вам обращаться" required></label><label>Телефон<input name="phone" type="tel" inputmode="tel" maxlength="32" title="Номер телефона, например +7 (900) 000-00-00" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></label><div class="form-row"><label>Дата<input name="date" type="date" min="{{ booking_min_date|date:'Y-m-d' }}" required></label><label>Гостей<input name="guests" type="number" min="1" max="300" required placeholder="Например, 30"></label></div><label>Повод<select name="event"><option>День рождения</option><option>Свадьба</option><option>Корпоратив</option><option>Выпускной</option><option>Детский праздник</option><option>Другое</option></select></label><label>Комментарий<textarea name="comment" rows="3" placeholder="Расскажите о ваших пожеланиях"></textarea></label><label class="consent"><input type="checkbox" name="consent" value="1" required><span>Согласен(на) на обработку персональных данных и принимаю <a href="{% url 'privacy' %}">политику конфиденциальности</a>.</span></label><button class="button button--full" type="submit">Отправить заявку <span>↗</span></button><p class="form-note">Администратор свяжется с вами для уточнения деталей.</p></form>
+    </div></section>
+
+    <section class="contacts section section--dark" id="contacts"><div class="container"><div class="section-heading"><div><p class="eyebrow">Будем рады встрече</p><h2>Как нас <em>найти</em></h2></div><p>Планируйте визит заранее или позвоните нам — подскажем по услугам и поможем с бронированием.</p></div><div class="contacts__grid"><div class="contact-list"><div><span>АДРЕС</span><strong>Республика Марий Эл,<br>Йошкар-Ола, Ленинский проспект, 6</strong></div><div><span>ТЕЛЕФОНЫ</span><a href="tel:+78362513330">+7 (8362) 51-33-30</a><a href="tel:+79648613330">+7 (964) 861-33-30</a></div><div><span>РЕЖИМ РАБОТЫ</span><p>{% for day, hours in venue_hours %}{{ day }}: {{ hours|default:"выходной" }}<br>{% endfor %}</p></div><div class="contact-actions"><a class="button" href="tel:+78362513330">Позвонить <span>↗</span></a><a class="button button--ghost" href="https://vk.com/mullerhall_12" target="_blank" rel="noopener">ВКонтакте <span>↗</span></a></div></div><div class="map-panel"><div class="map-panel__cross">⌖</div><p>МЫ ЖДЁМ ВАС</p><h3>Muller Hall</h3><span>Ленинский проспект, 6 · Йошкар-Ола</span><a href="https://yandex.ru/maps/?text=Йошкар-Ола%2C%20Ленинский%20проспект%2C%206" target="_blank" rel="noopener">Построить маршрут на карте ↗</a></div></div></div></section>
+  </main>
+
+  <footer class="site-footer"><div class="container footer__main"><a class="brand" href="#top"><span class="brand__symbol">M</span><span class="brand__text"><strong>MULLER HALL</strong><small>ТЕРРИТОРИЯ ОТДЫХА</small></span></a><p>Место встреч, вкуса<br>и ярких впечатлений.</p><nav aria-label="Навигация в подвале"><a href="#experiences">Развлечения</a><a href="#restaurant">Ресторан</a><a href="{% url 'menu' %}">Меню</a><a href="#events">Афиша</a><a href="#banquets">Банкеты</a><a href="{% url 'privacy' %}">Политика ПДн</a></nav></div><div class="container footer__bottom"><span>© Muller Hall, 2026</span><span>Йошкар-Ола · Ленинский проспект, 6</span><a href="#top">Наверх ↑</a></div></footer>
+
+  {% include 'public/booking.html' %}
+  <div class="toast" role="status" aria-live="polite"></div>
+  <div class="mobile-cta"><a class="button button--ghost" href="tel:+78362513330">Позвонить</a><a class="button" href="#booking">Забронировать</a></div>
+  <script src="{% static 'site/request-retry.js' %}" defer></script>
+  <script src="{% static 'site/main.js' %}" defer></script>
+  <script src="{% static 'site/booking.js' %}" defer></script>
+</body>
+</html>

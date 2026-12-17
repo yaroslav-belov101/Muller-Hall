@@ -1,0 +1,32 @@
+{% extends 'operations/base.html' %}
+{% load static %}
+{% block title %}Схема зала · Muller Hall{% endblock %}
+{% block body %}
+<link rel="stylesheet" href="{% static 'css/hall.css' %}?v=31">
+<div class="hall-head">
+  <h1>Схема зала</h1>
+  <form method="get" class="hall-date" aria-label="Выбор даты">
+    <a class="btn btn-light btn-sm" href="?date={{ prev_day|date:'Y-m-d' }}" aria-label="Предыдущий день">‹</a>
+    <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" aria-label="Дата">
+    <a class="btn btn-light btn-sm" href="?date={{ next_day|date:'Y-m-d' }}" aria-label="Следующий день">›</a>
+    <a id="hall-today" class="btn btn-light btn-sm" href="{% url 'hall' %}"{% if is_today %} hidden{% endif %}>Сегодня</a>
+  </form>
+  <div class="hall-actions" id="hall-actions"></div>
+</div>
+<ul class="hall-summary" id="hall-summary" aria-label="Состояние столов и обозначения"></ul>
+<div class="hall-live"><span id="hall-live-status" role="status">Загрузка данных</span><button type="button" class="btn btn-light btn-sm" id="hall-refresh">Обновить</button></div>
+<div id="hall-timeslot"></div>
+<div id="hall-error" class="alert alert-error" role="alert" hidden></div>
+<div class="hall-layout">
+  <section class="hall-panel">
+    <div class="hall-zoom"><label for="hall-zoom">Масштаб плана</label><input id="hall-zoom" type="range" min="65" max="130" step="5" value="85"><output id="hall-zoom-value">85%</output><button type="button" class="btn btn-light btn-sm" id="hall-zoom-reset">100%</button></div><div class="hall-scroll"><div class="hall-canvas" id="hall-canvas" data-table-wood="{% static 'photos/table-wood.webp' %}" aria-label="План зала"></div></div>
+    <p class="hall-hint" id="hall-hint" hidden></p>
+  </section>
+  <aside class="panel hall-side" id="hall-side" aria-live="polite"></aside>
+</div>
+<form id="csrf-holder" hidden>{% csrf_token %}</form>
+{{ hall_data|json_script:"hall-data" }}
+<script src="{% static 'staff/hall-time.js' %}?v=23" defer></script>
+<script src="{% static 'staff/hall-schedule.js' %}?v=23" defer></script>
+<script src="{% static 'staff/hall.js' %}?v=31" defer></script>
+{% endblock %}

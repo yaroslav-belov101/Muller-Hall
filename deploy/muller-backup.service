@@ -1,0 +1,9 @@
+# Установка: см. README, раздел «Резервные копии». Поправьте User и пути под свой сервер.
+[Unit]
+Description=Резервная копия базы Muller Hall
+
+[Service]
+Type=oneshot
+User=muller
+WorkingDirectory=/opt/muller
+ExecStart=/opt/muller/.venv/bin/python manage.py backup_db --keep 30

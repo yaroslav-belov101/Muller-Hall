@@ -1,0 +1,11 @@
+{% extends 'operations/base.html' %}
+{% block title %}Уведомления · Muller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><h1>Уведомления</h1><p class="muted">Новые онлайн-заявки и отмены гостями. Прочитанные отметки сохраняются для вашего аккаунта.</p></div>{% if unread_count %}<form method="post" action="{% url 'notice_read_all' %}">{% csrf_token %}<button class="btn btn-light" type="submit">Отметить все прочитанными</button></form>{% endif %}</section>
+{% if overdue %}<div class="notice-strip"><b>{{ overdue }} заявок ожидают обработки более 30 минут</b> <a class="btn btn-light btn-sm" href="{% url 'request_list' %}?preset=new">Открыть новые</a></div>{% endif %}
+<section class="panel">
+  <div class="chips"><a href="{% url 'notifications' %}" class="chip {% if not subset %}active{% endif %}">Все</a><a href="?filter=unread" class="chip {% if subset == 'unread' %}active{% endif %}">Непрочитанные · {{ unread_count }}</a></div>
+  <div class="crm-rows">{% for notice in page %}<article class="crm-notice {% if notice.unread %}crm-notice-unread{% endif %}"><span class="crm-notice-type {% if notice.kind == 'cancel' %}cancel{% endif %}" aria-hidden="true">{% if notice.kind == 'cancel' %}×{% else %}+{% endif %}</span><div><strong>{{ notice.get_kind_display }}</strong><p>№{{ notice.request_id }} · {{ notice.request.get_service_display }} · {{ notice.request.visit_date|date:"d.m.Y" }} {{ notice.request.visit_time|time:"H:i" }}</p><small>{{ notice.created_at|date:"d.m.Y H:i" }}</small></div><div class="crm-row-actions"><a class="btn btn-light btn-sm" href="{% url 'request_detail' notice.request_id %}">Заявка</a>{% if notice.unread %}<form method="post" action="{% url 'notice_read' notice.pk %}">{% csrf_token %}<button class="btn btn-light btn-sm" type="submit">Прочитано</button></form>{% endif %}</div></article>{% empty %}<p class="empty">Уведомлений нет.</p>{% endfor %}</div>
+  {% include 'operations/_pagination.html' %}
+</section>
+{% endblock %}

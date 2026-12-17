@@ -1,0 +1,4 @@
+Django>=5.1,<6.0
+gunicorn>=22.0
+whitenoise>=6.7
+Pillow>=11.3,<14

@@ -1,0 +1,32 @@
+{% extends 'operations/menu_base.html' %}
+{% block title %}{% if object.pk %}Редактировать{% else %}Добавить{% endif %} {{ label }} · Muller Hall{% endblock %}
+{% block body %}
+<section class="page-intro menu-admin-intro">
+  <div><a class="back-link" href="{{ back_url }}">← Вернуться к списку</a><h1>{% if object.pk %}Редактировать{% else %}Добавить{% endif %} {{ label }}</h1>{% if object.pk %}<p class="muted">{{ object }}</p>{% endif %}</div>
+</section>
+<section class="panel menu-edit-panel">
+  {% if conflict %}<p class="alert alert-error" role="alert">{{ conflict }}</p>{% endif %}
+  <form class="menu-edit-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}{{ form.version }}
+    {{ form.non_field_errors }}
+    <div class="menu-edit-grid">
+      {% for field in form.visible_fields %}
+        <div class="menu-edit-field {% if field.name == 'description' or field.name == 'photo_upload' or field.name == 'remove_photo' %}wide{% endif %}">
+          {% if field.name == 'photo_upload' and object.photo_hash %}<div class="menu-current-photo"><img src="{% url 'staff_menu_photo' object.pk %}" alt="Текущая фотография блюда" width="200" height="150"><small class="muted">Текущая фотография</small></div>{% endif %}
+          {% if field.field.widget.input_type == 'checkbox' %}
+            <label class="menu-edit-checkbox">{{ field }} <span>{{ field.label }}</span></label>
+          {% else %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+            {{ field }}
+          {% endif %}
+          {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="menu-edit-footer"><div class="menu-admin-actions"><button type="submit" class="btn btn-primary">Сохранить</button><a href="{{ back_url }}" class="btn btn-light">Отмена</a></div>
+      {% if object.pk %}{% if kind == 'item' and perms.operations.delete_menuitem or kind == 'section' and perms.operations.delete_menusection or kind == 'group' and perms.operations.delete_menugroup %}<a href="{% url 'staff_menu_delete' kind object.pk %}" class="menu-delete-link">Удалить</a>{% endif %}{% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}
