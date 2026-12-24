@@ -1,0 +1,14 @@
+{% if site.headline %}<p class="notice">{{ site.headline }}</p>{% endif %}
+{% if live_visit %}<article class="live"><small>СЕЙЧАС В ЗАЛЕ</small><h2>{{ live_visit.visit.table.label }}</h2>{% include 'member/pages/call.html' with link=live_visit %}<a href="/my/orders/{{ live_visit.visit_id }}/">Открыть заказ →</a></article>{% endif %}
+<div class="club-strip"><a href="/my/club/"><small>MÜLLER CLUB</small><strong>{% if club.rules.points_enabled %}Баллы · {{ club.balance }}{% elif gifts %}Подарки · {{ gifts|length }}{% else %}Моя карта{% endif %}</strong></a><a href="/my/club/#club-card">QR-код карты</a></div>
+<h2>Ближайшие визиты</h2>
+{% for link in active|slice:":2" %}{% include 'member/pages/brief.html' %}
+{% empty %}{% if not waiting %}<article class="empty-visit"><h3>Запланируйте визит</h3><p>Выберите столик, дорожку для боулинга или бильярд. Здесь появятся дата, время и статус заявки.</p><a class="solid" href="/#booking">Выбрать время →</a></article>{% endif %}{% endfor %}
+{% for entry,url in waiting %}<article><small>ЛИСТ ОЖИДАНИЯ</small><h3>{{ entry.get_service_display }} · {{ entry.visit_date }} {{ entry.visit_time|time:"H:i" }}</h3><a href="{{ url }}">Проверить место</a></article>{% endfor %}
+<div class="shortcuts"><a href="/my/menu/">Открыть меню →</a><a href="/my/notifications/">Статус обращений →</a></div>
+
+{% if rows %}<article><a href="/my/cart/">В корзине · {{ total }} ₽ →</a><p>{% for row in rows %}{{ row.name }} × {{ row.qty }} {% endfor %}</p></article>{% endif %}
+{% if favorites %}<h2>Любимые блюда</h2>{% include 'member/pages/list.html' with dishes=favorites|slice:":6" %}{% endif %}
+{% if popular %}<h2>Часто заказывают</h2>{% include 'member/pages/list.html' with dishes=popular %}{% endif %}
+{% if events and "events" not in site.disabled %}<h2>Скоро в зале</h2>{% for e in events %}<article><a href="/my/events/">{{ e.title }} · {{ e.starts|date:"j E, H:i" }}</a></article>{% endfor %}{% endif %}
+{% if recent %}<h2>Вы смотрели</h2>{% include 'member/pages/list.html' with dishes=recent %}{% endif %}

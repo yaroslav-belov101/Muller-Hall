@@ -1,0 +1,6 @@
+{% extends 'operations/base.html' %}
+{% block title %}Учётная запись · Muller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><a class="back-link" href="{% url 'employees' %}">← Сотрудники</a><h1>{% if employee %}Изменить сотрудника{% else %}Новый сотрудник{% endif %}</h1></div></section>
+<section class="panel crm-details"><form method="post" class="stack-form form-grid">{% csrf_token %}{{ form.version }}{{ form.non_field_errors }}{% for field in form.visible_fields %}<div class="employee-form-field">{% if field.name == 'active' %}<label class="crm-checkbox">{{ field }} {{ field.label }}</label>{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}{{ field.errors }}</div>{% endfor %}<p class="muted">{% if employee %}Оставьте поля пароля пустыми, чтобы сохранить текущий пароль.{% else %}Передайте пароль сотруднику по защищённому каналу.{% endif %}</p><button class="btn btn-primary form-submit" type="submit">Сохранить</button></form></section>
+{% endblock %}

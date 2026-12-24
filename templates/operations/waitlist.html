@@ -1,0 +1,29 @@
+{% extends 'operations/base.html' %}
+{% block title %}Лист ожидания · Müller Hall{% endblock %}
+{% block body %}
+<header class="work-page-head"><div><h1>Лист ожидания</h1><p class="muted">Запросы гостей на занятые интервалы. Записи не блокируют ресурсы и не являются бронями.</p></div><a class="btn btn-light" href="{% url 'workspace' %}">Рабочее место</a></header>
+<section class="work-panel">
+<nav class="work-service-filters" aria-label="Статус">
+  <a class="work-filter {% if selected == 'waiting' %}current{% endif %}" href="?status=waiting">В ожидании</a>
+  <a class="work-filter {% if selected == 'converted' %}current{% endif %}" href="?status=converted">Создана заявка</a>
+  <a class="work-filter {% if selected == 'cancelled' %}current{% endif %}" href="?status=cancelled">Отменено</a>
+  <a class="work-filter {% if selected == 'expired' %}current{% endif %}" href="?status=expired">Истекло</a>
+  <a class="work-filter {% if selected == 'all' %}current{% endif %}" href="?status=all">Все</a>
+</nav>
+<div class="work-notices">
+  {% for item in page %}
+  <article class="work-notice">
+    <div><strong>{{ item.get_service_display }} · {{ item.visit_date|date:'d.m.Y' }} в {{ item.visit_time|time:'H:i' }}{% if item.visit_time.hour < 4 %} (+1 день){% endif %} · {{ item.guests }} чел.</strong>
+    <p>{{ item.get_duration_minutes_display }} · {{ item.get_status_display }}{% if item.status == 'waiting' and item.is_past %} (время прошло){% endif %}</p>
+    {% if item.name and not item.is_past %}<p>{{ item.name }} · {{ item.phone }}</p>{% endif %}
+    {% if item.comment and not item.is_past %}<p>{{ item.comment }}</p>{% endif %}
+    <small>Запись: {{ item.created_at|date:'d.m H:i' }} · {% if item.checked_at %}Проверка: {{ item.checked_at|date:'d.m H:i' }}{% else %}Ещё не проверено{% endif %}</small>
+    {% if item.available_at and not item.is_past %}<p class="work-unread-label">Было свободно при последней проверке; перепроверьте перед подтверждением.</p>{% endif %}
+    {% if item.mail_state == 'failed' or item.mail_state == 'sending' %}<p class="work-warning">Доставка письма не подтверждена</p>{% elif item.mail_state == 'sent' %}<small>Письмо передано почтовому серверу</small>{% endif %}
+    </div>{% if item.booking_id %}<a class="btn btn-light" href="{% url 'request_detail' item.booking_id %}">Заявка №{{ item.booking_id }}</a>{% endif %}
+  </article>
+  {% empty %}<p class="work-empty">Записей нет.</p>{% endfor %}
+</div>
+{% include 'operations/_pagination.html' %}
+</section>
+{% endblock %}

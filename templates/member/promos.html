@@ -1,0 +1,30 @@
+<h2 id="club-settings">Настройки Müller Club</h2>
+<article><h3>Единая карта для всех гостей</h3>
+<form method="post">{% csrf_token %}
+<label><input name="gifts_enabled" type="checkbox" {% if rules.gifts_enabled %}checked{% endif %}> Персональные подарки и подарочные коды</label>
+<label><input name="promos_enabled" type="checkbox" {% if rules.promos_enabled %}checked{% endif %}> Приём промокодов</label>
+<label><input name="offers_enabled" type="checkbox" {% if rules.offers_enabled %}checked{% endif %}> Открытые акции в кабинете</label>
+<p>Для открытых акций включите подарки и промокоды. Чтобы назначить подарок одному гостю, отсканируйте его карту. Уже назначенные подарки действуют до указанной даты.</p>
+<label><input name="points_enabled" type="checkbox" {% if rules.points_enabled %}checked{% endif %}> Начисление и списание баллов</label>
+<label>Единый кешбэк, % · 0 отключает начисление с чека<input type="number" min="0" max="100" name="cashback" value="{{ rules.cashback }}" required></label>
+<p>Когда баллы отключены, баланс и история сохраняются. Новые оплаты не пересчитываются задним числом.</p>
+<button name="action" value="rules">Сохранить настройки</button></form></article>
+{% if rules.points_enabled %}
+<details><summary>Бонусные баллы за посещения</summary><article>
+<p>Подарок добавляется к обычным баллам при каждой N-й оплате с положительной суммой. Два нуля отключают подарки.</p>
+<form method="post">{% csrf_token %}
+<label>Каждая N-я оплата<input type="number" min="0" max="1000" name="every" value="{{ rules.gift_every }}" required></label>
+<label>Баллов в подарок<input type="number" min="0" max="10000" name="points" value="{{ rules.gift_points }}" required></label>
+<button name="action" value="gift">Сохранить правило</button></form></article></details>
+{% endif %}<details><summary>Акции и промокоды Müller Club</summary><article>
+<p>Одна активация на гостя. Подарок нужно получить до конца акции. Дата окончания включительно.</p>
+{% if rules.promos_enabled %}<form method="post">{% csrf_token %}
+<label>Промокод<input name="code" minlength="3" maxlength="36" required></label>
+{% if rules.gifts_enabled %}<label>Подарок<input name="title" maxlength="140" placeholder="Например, кофе к десерту"></label>
+{% if rules.offers_enabled %}<label><input type="checkbox" name="public"> Показать всем гостям как акцию без ручного ввода кода</label>{% endif %}{% endif %}
+{% if rules.points_enabled %}<label>Баллы вместо подарка · оставьте название подарка пустым<input name="points" type="number" min="1" max="10000"></label>{% endif %}
+<label>Число активаций<input name="limit" type="number" min="1" max="100000" required></label>
+<label>Действует до<input name="expires" type="date" required></label>
+<button name="action" value="new_promo">Создать промокод</button></form>{% else %}Приём кодов отключён.{% endif %}</article>
+{% for promo in promos %}<article><strong>{{ promo.code }}</strong> · {% if promo.public %}Открытая акция · {% endif %}{{ promo.gift_title|default:promo.points }}{% if not promo.gift_title %} баллов{% endif %} · {{ promo.used }}/{{ promo.limit }} · до {{ promo.expires }}
+{% if promo.active %}<form method="post">{% csrf_token %}<input type="hidden" name="promo" value="{{ promo.pk }}"><button class="sub" name="action" value="stop_promo">Остановить</button></form>{% else %}Остановлен{% endif %}</article>{% endfor %}</details>

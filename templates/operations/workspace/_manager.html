@@ -1,0 +1,51 @@
+<section class="work-panel"><div class="work-section-head"><h2>Внутренние заказы</h2><div class="work-actions"><a class="btn btn-primary" href="{% url 'order_history' %}?state=open">Открытые заказы</a> <a class="btn btn-light" href="{% url 'order_queue' %}">Очередь приготовления</a></div></div></section>
+<div class="work-kpi-grid">
+  <a class="work-kpi {% if manager_counts.new %}work-kpi-attention{% endif %}" href="{% url 'request_list' %}?preset=new"><span>Новые заявки</span><strong>{{ manager_counts.new }}</strong><small>Открыть очередь →</small></a>
+  <a class="work-kpi" href="{% url 'request_list' %}?preset=today"><span>Активные заявки сегодня</span><strong>{{ manager_counts.today }}</strong><small>Без основного стола: {{ manager_counts.unplaced }}</small></a>
+  <a class="work-kpi" href="{% url 'hall' %}"><span>Занятые столы и зоны</span><strong>{{ manager_counts.occupied }}<small> / {{ manager_counts.available_resources }}</small></strong><small>Перейти на схему →</small></a>
+  <a class="work-kpi" href="#team"><span>Открытые смены</span><strong>{{ manager_counts.open_shifts }}</strong><small>{% if manager_counts.overdue %}<span class="work-warning">Дольше 16 ч: {{ manager_counts.overdue }}</span>{% else %}Управление командой →{% endif %}</small></a>
+</div>
+<div class="work-manager-main">
+  <section class="work-panel">
+    <div class="work-section-head"><h2>Очередь новых заявок</h2><a class="work-text-link" href="{% url 'request_list' %}?preset=new">Все заявки →</a></div>
+    <div class="work-queue">
+      {% for item in manager_queue %}
+        <a class="work-queue-row" href="{% url 'request_detail' item.pk %}">
+          <span class="work-queue-id">#{{ item.pk }}</span>
+          <div class="work-queue-description"><strong>{{ item.name }}</strong><span>{{ item.get_service_display }} · {{ item.guests }} чел.</span><small>Поступила {{ item.created_at|date:'d.m H:i' }}</small></div>
+          <div class="work-queue-visit"><strong>{{ item.visit_date|date:'d.m'|default:'Без даты' }}</strong><span>{{ item.visit_time|time:'H:i'|default:'Без времени' }}</span></div>
+          <span aria-hidden="true" class="work-chevron">›</span>
+        </a>
+      {% empty %}<p class="work-empty">Новых заявок нет.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="work-panel work-quick-links">
+    <h2>{% if perms.operations.manage_staff %}Управление заведением{% else %}Оперативное управление{% endif %}</h2>
+    <div class="work-links">
+      <a class="btn btn-primary" href="{% url 'request_new' %}">+ Создать заявку</a>
+      <a class="btn btn-light" href="{% url 'hall' %}">Схема зала</a>
+      <a class="btn btn-light" href="{% url 'staff_waitlist' %}">Лист ожидания</a>
+      <a class="btn btn-light" href="{% url 'staff_menu' %}">Открыть стоп-лист</a>
+      <a class="btn btn-light" href="{% url 'staff_overview' %}">Сводка бронирований</a>
+      {% if perms.operations.view_customer %}<a class="btn btn-light" href="{% url 'customer_list' %}">Карточки гостей</a>{% endif %}
+      {% if perms.operations.manage_staff %}
+      <a class="btn btn-light" href="{% url 'employees' %}">Сотрудники</a>
+      <a class="btn btn-light" href="{% url 'venue_settings' %}">Настройки</a>
+      <a class="btn btn-light" href="{% url 'analytics' %}">Аналитика</a>
+      <a class="btn btn-light" href="{% url 'analytics_monthly' %}">Помесячные итоги</a>
+      <a class="btn btn-light" href="{% url 'system_status' %}">Состояние системы</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% if chief_control %}
+<section class="work-panel">
+  <div class="work-section-head"><h2>Контроль заведения</h2><a class="work-text-link" href="{% url 'analytics' %}">Открыть отчёты →</a></div>
+  <div class="work-control-grid">
+    <a class="work-control-cell" href="{% url 'venue_settings' %}"><span>Онлайн-бронирование</span><strong class="{% if chief_control.online_enabled %}work-enabled{% else %}work-warning{% endif %}">{% if chief_control.online_enabled %}Включено{% else %}Отключено{% endif %}</strong></a>
+    <a class="work-control-cell" href="{% url 'venue_settings' %}"><span>График рабочей даты</span><strong>{% if chief_control.opening %}{{ chief_control.opening }}–{{ chief_control.closing }}{% if chief_control.closing_next %} <small>+1 день</small>{% endif %}{% else %}Закрыто{% endif %}</strong></a>
+    <a class="work-control-cell" href="{% url 'employees' %}"><span>Активные учётные записи</span><strong>{{ chief_control.accounts }}</strong></a>
+    <a class="work-control-cell" href="{% url 'staff_menu' %}?status=stopped"><span>Опубликованных блюд в стоп-листе</span><strong>{{ chief_control.stopped }}</strong></a>
+  </div>
+</section>
+{% endif %}

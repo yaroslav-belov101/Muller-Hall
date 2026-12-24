@@ -1,0 +1,17 @@
+{% extends 'operations/menu_base.html' %}
+{% block title %}Доступность и история меню · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><a class="back-link" href="{% url 'staff_menu' %}">← Меню и стоп-лист</a><h1>Доступность и история меню</h1><p class="muted">Текущий срез каталога, не статистика продаж или длительности отсутствия.</p></div></section>
+<div class="menu-metrics">
+  <a class="menu-metric" href="{% url 'staff_menu' %}?status=available"><span>Опубликовано и доступно</span><strong>{{ summary.available }}</strong></a>
+  <a class="menu-metric" href="{% url 'staff_menu' %}?status=stopped"><span>Опубликовано, недоступно</span><strong>{{ summary.stopped }}</strong></a>
+  <a class="menu-metric" href="{% url 'staff_menu' %}?status=low"><span>Малый остаток</span><strong>{{ summary.low }}</strong></a>
+  <a class="menu-metric" href="{% url 'staff_menu' %}?status=untracked"><span>Без учёта остатка</span><strong>{{ summary.untracked }}</strong></a>
+</div>
+<section class="panel menu-history-panel"><h2>Причины недоступности</h2><div class="menu-reasons"><div><span>Только ручной стоп</span><strong>{{ summary.manual_only }}</strong></div><div><span>Только нулевой остаток</span><strong>{{ summary.empty_only }}</strong></div><div><span>Обе причины</span><strong>{{ summary.both }}</strong></div><div><span>Скрыто (не входит в стоп-лист)</span><strong>{{ summary.hidden }}</strong></div></div></section>
+<section class="panel menu-history-panel"><h2>По категориям</h2>
+<div class="menu-category-list">{% for row in rows %}<article class="menu-category-row"><div><strong>{{ row.section__title }}</strong><small>{{ row.section__group__title }}</small></div><div><small>Доступно</small><b>{{ row.available }}</b></div><div><small>Недоступно</small><b>{{ row.stopped }}</b></div><div><small>Мало</small><b>{{ row.low }}</b></div><div><small>Без учёта</small><b>{{ row.untracked }}</b></div><div><small>Скрыто</small><b>{{ row.hidden }}</b></div></article>{% empty %}<p>Нет позиций.</p>{% endfor %}</div></section>
+<section class="panel menu-history-panel"><h2>История цен и операций</h2><p class="muted">Сохраняются операции, сделанные после v43. Ранее изменённые цены не восстанавливаются.</p>
+<form method="get" class="menu-history-filter">{% if item_ref %}<input type="hidden" name="item" value="{{ item_ref }}">{% endif %}<label>Тип операции<select name="kind"><option value="">Все операции</option>{% for value,label in kinds %}<option value="{{ value }}"{% if kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button class="btn btn-primary" type="submit">Показать</button><a class="btn btn-light" href="{% url 'staff_menu_report' %}">Сбросить</a>{% if item_ref %}<span class="muted">Позиция №{{ item_ref }}</span>{% endif %}</form>
+{% include 'operations/_menu_events.html' %}</section>
+{% endblock %}

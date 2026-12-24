@@ -1,0 +1,6 @@
+{% if detail %}<a href="/my/orders/">← Все заказы</a>{% include "member/visit.html" with link=detail %}
+{% else %}<article><form class="row"><label>Дата визита<input type="date" name="date" value="{{ request.GET.date }}"></label><button>Показать</button><a href="?">Сбросить</a></form><a href="/my/menu/">Добавить блюда →</a></article>
+{% if live_visit %}{% include 'member/pages/call.html' with link=live_visit %}{% endif %}
+{% for link in tickets %}<article><a href="/my/orders/{{ link.visit_id }}/"><strong>{{ link.visit.visit_date }} · визит №{{ link.visit_id }}</strong></a>
+{% for line in link.lines %}<p>{{ line.item_name }} × {{ line.quantity }} · {{ line.get_state_display }} · {{ line.subtotal }} ₽</p>{% empty %}<p>Подробности заявки и статус проверки доступны внутри заказа.</p>{% endfor %}
+{% if link.lines %}<strong>Итого · {{ link.total }} ₽</strong>{% endif %}</article>{% empty %}<article>Заказов за выбранный период нет. Для предзаказа нужна подтверждённая бронь. <a href="/my/cart/">Открыть корзину</a></article>{% endfor %}{% endif %}

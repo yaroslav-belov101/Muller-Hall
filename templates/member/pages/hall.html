@@ -1,0 +1,15 @@
+<article><form><div class="fields">
+<label>Услуга<select name="service">{% for k,t in services.items %}<option value="{{ k }}" {% if search.service == k or request.GET.service == k %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label>Дата<input type="date" name="date" required value="{% if search %}{{ search.day|date:'Y-m-d' }}{% else %}{{ today|date:'Y-m-d' }}{% endif %}"></label>
+<label>Гостей<input type="number" min="1" max="30" name="people" value="{{ search.guests|default:2 }}" required></label>
+<label>Длительность<select name="duration">{% for n,t in durations %}<option value="{{ n }}" {% if search.duration == n %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label>Начало<input type="time" step="1800" name="time" value="{{ clock }}"></label></div>
+<button>Подобрать места</button></form>
+{% if problem %}<p role="alert">{{ problem }}</p>{% endif %}
+<div class="filters">{% for s in slots %}{% if s.status == "available" %}<a href="?service={{ search.service }}&date={{ search.day|date:'Y-m-d' }}&people={{ search.guests }}&duration={{ search.duration }}&time={{ s.time }}" {% if clock == s.time %}aria-current="true"{% endif %}>{{ s.time }}{% if s.next_day %} +1{% endif %}</a>{% endif %}{% endfor %}</div></article>
+{% if tables %}<article><h3>Места на {{ clock }}</h3><p>Зелёные места доступны. Прокрутите план или выберите место из списка. Заявку подтверждает администратор.</p>
+<div class="map" tabindex="0">{% for t,free,query in tables %}<a style="left:{{ t.x }}px;top:{{ t.y }}px" {% if free %}href="/?{{ query }}#booking"{% endif %}>{{ t.label }}</a>{% endfor %}</div>
+{% for t,free,query in tables %}<form class="row place" method="post">{% include "member/token.html" %}<input type="hidden" name="place" value="{{ t.pk }}"><strong>{{ t.label }} · {{ t.seats|default:"—" }} мест</strong>
+{% if free %}<a href="/?{{ query }}#booking">Выбрать →</a>{% else %}Недоступно{% endif %}
+<button name="action" value="favorite_place" class="sub">{% if m.favorite_place_id == t.pk %}★ Любимое{% else %}Сделать любимым{% endif %}</button></form>{% endfor %}</article>
+{% else %}<article>Нет доступного плана на это время. Выберите другой интервал или <a href="/#booking">оставьте заявку</a>.</article>{% endif %}

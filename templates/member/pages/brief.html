@@ -1,0 +1,4 @@
+<article><div class="row"><small>№ {{ link.visit_id }} · {{ link.visit.get_service_display }}</small><span class="visit-state">{{ link.visit.get_status_display }}</span></div>
+<h3>{{ link.visit.visit_date|date:"j E Y"|default:"Дата уточняется" }} · {{ link.visit.visit_time|time:"H:i"|default:"Время уточняется" }}{% if link.visit.visit_time and link.visit.visit_time.hour < 4 %} (+1 день){% endif %}</h3>
+<p>Гостей · {{ link.visit.guests }} {% if link.visit.table %} / {{ link.visit.table.label }}{% endif %} {% if link.visit.bundle %} · Совместная заявка{% endif %}</p>
+<a class="solid" href="/my/bookings/{{ link.visit_id }}/">Открыть визит</a> {% if link.visit.status == "confirmed" %}<a href="/my/menu/">Выбрать блюда →</a>{% endif %}</article>

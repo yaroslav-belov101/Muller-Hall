@@ -1,0 +1,28 @@
+{% extends 'operations/base.html' %}
+{% block title %}Учёт времени · Müller Hall{% endblock %}
+{% block body %}
+<header class="work-page-head"><div><h1>{% if manager %}Учёт рабочего времени{% else %}Моё рабочее время{% endif %}</h1><p class="muted">План и фактические отметки открытия и закрытия смен.</p></div><div class="staff-page-actions"><a class="btn btn-light" href="{% url 'staff_schedule' %}">График</a><a class="btn btn-light" href="{% url 'shift_history' %}">История смен</a></div></header>
+<section class="work-panel">
+  <form method="get" class="work-menu-filter">
+    <label><span>С даты</span><input type="date" name="date_from" value="{{ date_from }}" required></label>
+    <label><span>По дату включительно</span><input type="date" name="date_to" value="{{ date_to }}" required></label>
+    {% if manager %}<label><span>Сотрудник</span><select name="employee"><option value="">Все доступные сотрудники</option>{% for person in employees %}<option value="{{ person.pk }}" {% if person.pk == selected_id %}selected{% endif %}>{{ person.get_full_name|default:person.username }}</option>{% endfor %}</select></label>{% endif %}
+    <button class="btn btn-primary">Показать</button><a class="btn btn-light" href="{% url 'staff_time_report' %}">Текущий месяц</a>
+  </form>
+  {% if error %}<p class="alert alert-error">{{ error }}</p>{% else %}
+  <div class="staff-time-kpis">
+    <div class="staff-time-stat"><span>По графику</span><strong>{{ totals.planned }}</strong></div>
+    <div class="staff-time-stat"><span>Закрытые смены</span><strong>{{ totals.closed }}</strong></div>
+    <div class="staff-time-stat staff-time-open"><span>Незакрытые смены отдельно</span><strong>{{ totals.open }}</strong></div>
+  </div>
+  <div class="staff-time-list">
+    <div class="staff-time-row staff-time-head"><span>Сотрудник</span><span>План</span><span>Закрытые</span><span>Открытые</span></div>
+    {% for row in rows %}<article class="staff-time-row">
+      <div><strong>{{ row.employee.get_full_name|default:row.employee.username }}</strong><small>{{ row.position }}{% if not row.employee.is_active %} · отключён{% endif %}</small></div>
+      <div><small>План</small><b>{{ row.planned }}</b></div><div><small>Закрытые</small><b>{{ row.closed }}</b></div><div><small>Открытые</small><b>{{ row.open }}</b>{% if row.has_open %}<small class="work-warning">Требует закрытия</small>{% endif %}</div>
+    </article>{% empty %}<p class="work-empty">Нет доступных сотрудников или записей.</p>{% endfor %}
+  </div>
+  <p class="muted staff-help">Отчёт учитывает только часть интервала внутри выбранных календарных дат, включая ночные смены. Пересекающиеся интервалы одного сотрудника не удваиваются. Открытые смены не входят в закрытые. Это операционный учёт времени, не расчёт зарплаты или оценка эффективности; перерывы не вычитаются автоматически.</p>
+  {% endif %}
+</section>
+{% endblock %}

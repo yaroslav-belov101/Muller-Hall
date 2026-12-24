@@ -1,0 +1,20 @@
+{% load static %}
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#183c32">
+<title>{% if title %}{{ title }} · {% endif %}Мой Müller · Müller Hall</title>
+<link rel="manifest" href="/static/site/club.webmanifest">
+<link rel="icon" href="/static/photos/favicon.svg">
+<link rel="stylesheet" href="{% static 'site/member.css' %}">
+<script defer src="{% static 'site/member.js' %}"></script>
+<link rel="stylesheet" href="{% static 'site/guest-ui.css' %}">
+<link rel="stylesheet" href="{% static 'site/account.css' %}">
+{% if key %}<link rel="stylesheet" href="{% static 'site/portal.css' %}">{% endif %}
+</head><body class="mh {% if key %}portal theme-{{ prefs.theme }}{% if prefs.large %} large{% endif %}{% if prefs.reduced %} reduced{% endif %}{% endif %}">
+<header><a class="brand" href="/">MÜLLER HALL</a>{% if key %}<a href="/my/notifications/" aria-label="Уведомления" class="bell"><svg viewBox="0 0 24 24"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0"/></svg>{% if unread %}{{ unread }}{% endif %}</a><a href="/my/cart/">Корзина · {{ rows|length }}</a>{% else %}<a href="/menu/">Меню</a>{% endif %}<a class="solid" href="/#booking">Забронировать</a></header>
+<main>
+{% for msg in messages %}<p role="status" class="notice {{ msg.tags }}">{{ msg }}</p>{% endfor %}
+{% block main %}{% endblock %}
+<footer>Мюллер Холл · Йошкар-Ола, Ленинский проспект, 6<br><a href="tel:+78362513330">+7 (8362) 51-33-30</a> · <a href="/privacy/">Конфиденциальность</a></footer>
+</main></body></html>

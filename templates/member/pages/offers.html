@@ -1,0 +1,11 @@
+<article><a href="/my/club/">Открыть мои подарки и карту →</a></article>
+{% if not offers or not club.rules.offers_enabled or not club.rules.gifts_enabled or not club.rules.promos_enabled %}<article>Сейчас нет открытых предложений. Уже полученные подарки доступны в клубе.</article>{% endif %}
+{% if club.rules.promos_enabled %}
+{% if club.rules.offers_enabled and club.rules.gifts_enabled and offers %}
+<article><h3>Акции для вас</h3>
+{% for offer in offers %}<form method="post">{% csrf_token %}<strong>{{ offer.gift_title }}</strong><p>Активируйте и получите до {{ offer.expires|date:"d.m.Y" }} включительно.</p>
+<input type="hidden" name="code" value="{{ offer.code }}"><button name="action" value="redeem">Добавить в мои подарки</button></form>{% endfor %}</article>{% endif %}
+{% if club.rules.points_enabled or club.rules.gifts_enabled %}
+<article><h3>Есть промокод?</h3>{% if club.rules.points_enabled %}<p>Коды на баллы доступны после первой оплаты.</p>{% endif %}
+<form method="post">{% csrf_token %}<label>Код акции<input name="code" maxlength="36" minlength="3" required></label><button name="action" value="redeem">Активировать</button></form></article>
+{% endif %}{% endif %}

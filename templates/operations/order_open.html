@@ -1,0 +1,12 @@
+{% extends 'operations/order_base.html' %}
+{% block title %}Открыть заказ · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><a class="back-link" href="{% url 'workspace' %}">← Рабочее место</a><h1>Внутренний заказ</h1><p class="muted">Стол / зона {{ visit.table.label|default:"—" }} · {{ visit.guests }} гостей · {{ visit.visit_date|date:"d.m.Y" }}</p></div></section>
+<section class="panel order-open-panel">
+  {% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+  {% if can_open %}
+  <h2>Открыть заказ для текущего визита?</h2><p class="muted">Будет создан один заказ с несколькими отправками блюд. Это внутренний счёт, без кассового чека и оплаты.</p>
+  <form method="post">{% csrf_token %}<button type="submit" class="btn btn-primary">Открыть заказ</button></form>
+  {% else %}<h2>Заказ пока недоступен</h2><p class="muted">Сначала разместите гостей и отметьте фактическую посадку на текущую рабочую дату.</p><a class="btn btn-light" href="{% url 'hall' %}">Схема зала</a>{% endif %}
+</section>
+{% endblock %}

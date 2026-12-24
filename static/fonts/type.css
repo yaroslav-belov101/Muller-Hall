@@ -1,0 +1,4 @@
+@font-face{font-family:'Manrope';src:url('manrope-latin-wght-normal.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Manrope';src:url('manrope-cyrillic-wght-normal.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+20BD,U+2116}
+@font-face{font-family:'Playfair Display';src:url('playfair-display-latin-wght-normal.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0000-024F,U+1E00-1EFF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Playfair Display';src:url('playfair-display-cyrillic-wght-normal.woff2') format('woff2');font-weight:400 800;font-display:swap;unicode-range:U+0400-045F,U+0490-0491,U+20BD,U+2116}

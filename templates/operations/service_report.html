@@ -1,0 +1,15 @@
+{% extends "operations/base.html" %}
+{% block title %}Сервис и оплаты · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><a href="/staff/analytics/">← Аналитика</a><h1>Сервис и оплаты</h1><p>{{ start|date:"d.m.Y" }} — {{ end|date:"d.m.Y" }}</p></div>
+<nav class="staff-page-actions"><a class="btn btn-light" href="?days=7">7 дней</a><a class="btn btn-light" href="?days=30">30 дней</a><a class="btn btn-light" href="?days=90">90 дней</a></nav></section>
+<div class="work-kpi-grid">
+<div class="work-kpi"><span>Оплаты клуба</span><strong>{{ amount|floatformat:2 }} ₽</strong><small>Учтено чеков · {{ receipts }}</small></div>
+<div class="work-kpi"><span>Средний чек клуба</span><strong>{% if receipts %}{{ average|floatformat:2 }} ₽{% else %}—{% endif %}</strong></div>
+<div class="work-kpi"><span>Два чека и больше</span><strong>{{ repeat }} из {{ guests }}</strong><small>Профили за период</small></div>
+<div class="work-kpi"><span>Отменено броней</span><strong>{{ cancelled }}</strong><small>Из них неявок · {{ absent }}</small></div>
+</div>
+<section class="work-panel"><h2>Ответы гостям</h2>
+{% for name,count,seconds in people %}<div class="live-head"><strong>{{ name }}</strong><p>Обработано · {{ count }} &nbsp; Среднее ожидание · {{ seconds }} с</p></div>{% empty %}<p>За период обращений с ответом нет.</p>{% endfor %}
+<p class="muted">Учитываются принятые и отклонённые обращения по дате отправки. Отмены считаются по дате визита. Суммы относятся только к внесённым в клуб чекам по дате регистрации после списания баллов. Данные демостенда тестовые.</p></section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'operations/base.html' %}
+{% block title %}Настройки заведения{% endblock %}
+{% block body %}
+<div class="page-intro"><div><h1>Настройки заведения</h1><p class="muted">Изменения применяются к новым заявкам. Существующие брони не отменяются автоматически.</p></div></div>
+<nav class="venue-nav" aria-label="Настройки"><a href="#week">Часы работы</a><a href="#rules">Бронирование</a><a href="#exceptions">Особые даты</a></nav>
+<div class="venue-columns">
+<form method="post" class="panel venue-panel">{% csrf_token %}{{ form.non_field_errors }}
+<h2 id="week">График и правила</h2><p class="muted">Часы работы в формате 12:00-23:00. Для выходного оставьте поле пустым.</p>
+{% for field in form %}{% if field.name|slice:":4" == 'day_' %}
+<div class="venue-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+{% endif %}{% endfor %}
+<h2 id="rules">Бронирование и уведомления</h2>
+{% for field in form %}{% if field.name|slice:":4" != 'day_' %}
+<div class="venue-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+{% endif %}{% endfor %}
+<button class="btn btn-primary" name="action" value="policy">Сохранить</button></form>
+<section class="panel venue-panel" id="exceptions"><h2>Особые даты и закрытые зоны</h2>
+<p class="muted">Для закрытия всего заведения оставьте часы пустыми. Для отдельных зон укажите часы и отметьте места.</p>
+<form method="post">{% csrf_token %}{{ exception.non_field_errors }}
+{% for field in exception %}<div class="exception-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+<button class="btn btn-primary" name="action" value="exception">Добавить дату</button></form>
+<h2>Исключения</h2>
+{% for e in exceptions %}<article><h3>{{ e.day|date:'d.m.Y' }} · {{ e.hours|default:'Закрыто' }}</h3><p>{{ e.reason }}</p><p>{% for t in e.closed_tables.all %}{{ t.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</p><form method="post" data-confirm="Удалить исключение для этой даты?">{% csrf_token %}<input type="hidden" name="id" value="{{ e.pk }}"><button class="btn btn-light" name="action" value="delete">Удалить исключение</button></form></article>{% empty %}<p>Нет исключений.</p>{% endfor %}</section>
+</div>{% endblock %}

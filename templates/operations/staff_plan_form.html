@@ -1,0 +1,15 @@
+{% extends 'operations/base.html' %}
+{% block title %}Плановая смена · Müller Hall{% endblock %}
+{% block body %}
+<header class="work-page-head"><div><h1>{% if plan %}Изменить плановую смену{% else %}Новая плановая смена{% endif %}</h1><p class="muted">Укажите начало и конец с календарными датами. Для ночной смены выберите следующий день окончания.</p></div><a class="btn btn-light" href="{% url 'staff_schedule' %}">График</a></header>
+<section class="work-panel staff-plan-form-panel">
+  <form method="post" class="staff-plan-form">
+    {% csrf_token %}
+    {{ form.revision }}
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form.visible_fields %}<label for="{{ field.id_for_label }}">{{ field.label }}{{ field }}{% if field.errors %}<span class="staff-field-error">{{ field.errors }}</span>{% endif %}</label>{% endfor %}
+    <p class="muted">Продолжительность от 30 минут до 24 часов, не более чем на 365 дней вперёд. Сотруднику поступит внутреннее уведомление об изменении.</p>
+    <div class="staff-page-actions"><button type="submit" class="btn btn-primary">Сохранить</button><a class="btn btn-light" href="{% url 'staff_schedule' %}">Отмена</a></div>
+  </form>
+</section>
+{% endblock %}

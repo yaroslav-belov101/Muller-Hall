@@ -1,0 +1,4 @@
+{% if key not in site.disabled %}<article><h3>Подарить посещение</h3><p>Оставьте заявку. Администратор согласует оплату в заведении. После подтверждения появится код сертификата. Передавайте его только получателю.</p>
+<form method="post">{% include "member/token.html" %}<label>Номинал в рублях<input type="number" min="100" max="100000" name="amount" value="2000" required></label>
+<label>Получатель и поздравление<textarea name="body" required maxlength="1000"></textarea></label>
+<button name="action" value="thread">Оставить заявку</button></form></article>{% endif %}{% include 'member/pages/threads.html' %}

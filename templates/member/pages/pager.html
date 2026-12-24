@@ -1,0 +1,1 @@
+{% if page.has_other_pages %}<div class="row">{% if page.has_previous %}<a href="?{{ query }}&amp;page={{ page.previous_page_number }}">← Назад</a>{% endif %}{{ page.number }} из {{ page.paginator.num_pages }}{% if page.has_next %}<a href="?{{ query }}&amp;page={{ page.next_page_number }}">Далее →</a>{% endif %}</div>{% endif %}

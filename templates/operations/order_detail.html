@@ -1,0 +1,50 @@
+{% extends 'operations/order_base.html' %}
+{% block title %}Заказ №{{ order.pk }} · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro order-page-intro"><div><a class="back-link" href="{% url 'workspace' %}">← Рабочее место</a><h1>Заказ №{{ order.pk }}</h1><p class="muted">Стол / зона {{ order.table_label }} · {{ order.business_day|date:"d.m.Y" }} · {{ order.guest_count }} гостей</p></div><div class="order-head-actions"><span class="order-status order-{{ order.state }}">{{ order.get_state_display }}</span>{% if is_manager %}<a class="btn btn-light" href="{% url 'order_history' %}">История заказов</a>{% endif %}</div></section>
+{% if error %}<p class="alert alert-error" role="alert">{{ error }}</p>{% endif %}
+<div class="order-metrics"><div><small>Отправленные позиции</small><strong>{{ bill.total|floatformat:2 }} ₽</strong></div><div><small>Черновики</small><strong>{{ bill.draft_total|floatformat:2 }} ₽</strong></div><div><small>Счёт</small><strong>Внутренний</strong></div></div>
+{% if order.state == 'open' and not live %}<p class="order-warning">Визит не обслуживается на текущую рабочую дату. Добавление и отправка заблокированы; администратор может завершить имеющиеся позиции.</p>{% endif %}
+<div class="order-columns">
+  {% if live %}
+  <section class="panel order-add"><h2>Добавить позицию</h2>
+    <form method="get" class="order-search"><label for="order-q">Поиск по меню</label><div><input id="order-q" name="q" type="search" value="{{ q }}" maxlength="120" placeholder="Название или категория"><button class="btn btn-light" type="submit">Найти</button></div></form>
+    {% if catalog %}
+    <form method="post" class="order-form">{% csrf_token %}<input type="hidden" name="revision" value="{{ order.revision }}"><input type="hidden" name="action" value="add">
+      <label>Блюдо<select name="item" required><option value="">Выберите позицию</option>{% for item in catalog %}<option value="{{ item.pk }}">{{ item.name }} · {{ item.section.title }} · {{ item.price|floatformat:2 }} ₽</option>{% endfor %}</select></label>
+      <div class="order-form-pair"><label>Порций<input type="number" name="quantity" value="1" min="1" max="99" step="1" required></label><label>Гость (0 — общий)<input type="number" name="guest_no" value="0" min="0" max="{{ order.guest_count }}" required></label></div>
+      <button class="btn btn-primary" type="submit">Добавить в черновик</button>
+    </form>
+    {% else %}<p class="empty">Нет доступных позиций с установленной ценой.</p>{% endif %}
+    <p class="muted">Цена фиксируется в черновике. Перед отправкой сервер повторно проверяет цену и остаток всех позиций.</p>
+  </section>
+  {% endif %}
+  <section class="panel order-ticket">
+    <div class="order-section-head"><h2>Позиции заказа</h2>{% if has_drafts and live %}<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ order.revision }}"><button class="btn btn-primary" name="action" value="send">Отправить черновики</button></form>{% endif %}</div>
+    {% for row in lines %}
+    <article class="order-line {% if row.state == 'void' %}order-line-void{% endif %}">
+      <div class="order-line-main"><div><strong>{{ row.item_name }}{% if row.kitchen_note %} · {{ row.kitchen_note }}{% endif %}</strong><small>{{ row.quantity }} × {{ row.unit_price|floatformat:2 }} ₽ · {% if row.guest_no %}Гость {{ row.guest_no }}{% else %}Общая позиция{% endif %}</small></div><div class="order-line-total">{{ row.subtotal|floatformat:2 }} ₽</div></div>
+      <div><span class="order-status order-{{ row.state }}">{{ row.get_state_display }}</span>{% if row.stock_debited %}<small class="muted">Порции списаны</small>{% endif %}</div>
+      {% if order.state == 'open' and row.state != 'void' %}
+      <div class="order-line-actions">
+        {% if row.state == 'ready' or can_prepare and row.state == 'queued' or can_prepare and row.state == 'preparing' or row.state == 'draft' %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ order.revision }}"><input type="hidden" name="line" value="{{ row.pk }}">
+        {% if row.state == 'ready' %}<button type="submit" class="btn btn-primary btn-sm" name="action" value="serve">Подано</button>{% elif row.state == 'queued' and can_prepare %}<button class="btn btn-primary btn-sm" name="action" value="prepare">Начать</button>{% elif row.state == 'preparing' and can_prepare %}<button class="btn btn-primary btn-sm" name="action" value="ready">Готово</button>{% elif row.state == 'draft' %}<button class="btn btn-light btn-sm" name="action" value="void">Отменить черновик</button>{% endif %}
+        </form>{% endif %}
+        {% if row.state == "draft" and live %}<form method="post" class="order-guest-form">{% csrf_token %}<input type="hidden" name="revision" value="{{ order.revision }}"><input type="hidden" name="line" value="{{ row.pk }}"><input type="hidden" name="action" value="quantity"><label>Порций<input type="number" name="quantity" value="{{ row.quantity }}" min="1" max="99" required></label><button class="btn btn-light btn-sm">Изменить</button></form>{% endif %}<form method="post" class="order-guest-form">{% csrf_token %}<input type="hidden" name="revision" value="{{ order.revision }}"><input type="hidden" name="line" value="{{ row.pk }}"><input type="hidden" name="action" value="guest"><label>Гость<input type="number" name="guest_no" value="{{ row.guest_no }}" min="0" max="{{ order.guest_count }}" required aria-label="Номер гостя для {{ row.item_name }}"></label><button class="btn btn-light btn-sm" type="submit">Назначить</button></form>
+      </div>
+      {% if can_void_sent and row.state == 'queued' or can_void_sent and row.state == 'preparing' or can_void_sent and row.state == 'ready' %}
+      <details class="order-void-form"><summary>Отменить отправленную позицию</summary><form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ order.revision }}"><input type="hidden" name="line" value="{{ row.pk }}"><input type="hidden" name="action" value="void"><label><input type="checkbox" name="confirm" value="1" required> Подтверждаю: остаток не возвращается автоматически</label><button class="btn btn-light btn-sm" type="submit">Отменить позицию</button></form></details>
+      {% endif %}
+      {% endif %}
+    </article>
+    {% empty %}<p class="empty">Пока нет позиций. Добавьте блюдо из меню.</p>{% endfor %}
+    {% if order.state == 'open' %}<div class="order-close">
+      {% if can_close %}<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ order.revision }}"><input type="hidden" name="action" value="close"><label><input type="checkbox" name="confirm" value="1" required> Все позиции завершены. Закрыть заказ без регистрации оплаты.</label><button class="btn btn-primary" type="submit">Закрыть заказ</button></form>
+      {% else %}<p class="muted">Для закрытия подайте готовые блюда или отмените оставшиеся позиции.</p>{% endif %}
+    </div>{% endif %}
+  </section>
+</div>
+<section class="panel order-bill"><h2>Разделение внутреннего счёта</h2><p class="muted">Общие отправленные позиции делятся поровну между {{ order.guest_count }} гостями, остаток копеек распределяется начиная с первого гостя. Черновики и отмены не входят.</p><div class="order-split"><div class="order-split-row order-split-header"><span>Гость</span><span>Личные позиции</span><span>Доля общих</span><span>Итого</span></div>{% for row in bill.guests %}<div class="order-split-row"><strong>{{ row.number }}</strong><span>{{ row.assigned|floatformat:2 }} ₽</span><span>{{ row.common|floatformat:2 }} ₽</span><strong>{{ row.total|floatformat:2 }} ₽</strong></div>{% endfor %}</div><div class="order-bill-total">Итого: <strong>{{ bill.total|floatformat:2 }} ₽</strong></div></section>
+<section class="panel order-bill"><h2>Последние операции</h2>{% for entry in events %}<div class="order-history-row"><div><strong>{{ entry.description }}</strong>{% if entry.line %}<small>{{ entry.line.item_name }}</small>{% endif %}</div><small>{{ entry.actor.get_username|default:"—" }} · {{ entry.created_at|date:"d.m H:i" }}</small></div>{% empty %}<p class="empty">Нет операций.</p>{% endfor %}</section>
+{% endblock %}

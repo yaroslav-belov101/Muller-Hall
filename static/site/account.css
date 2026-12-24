@@ -1,0 +1,101 @@
+/* Guest account only. The staff desk shares member.css. */
+body.mh:has(.account),body.mh:has(.welcome){background:#f6f5f0;color:#153b32;--ink:#154838;--line:#dce1d8}
+body.mh :focus-visible{outline:3px solid #bc782e;outline-offset:3px}
+body.mh .notice.success{background:#e2f1e4}
+body.mh .notice.error,body.mh [role=alert]{background:#ffebe3;color:#8b2a1d}
+body.mh .intro{padding:32px 0;gap:18px;flex-wrap:nowrap}
+body.mh .intro h1{font-size:clamp(25px,3.2vw,40px);margin:2px 0 0}
+.intro>a{text-decoration:none;flex:none}
+.intro img,.monogram{display:grid;place-items:center;width:58px;height:58px;border-radius:50%}
+.monogram{background:#e9dfc9;color:#654724;font:600 26px 'Playfair Display',serif}
+.account{display:grid;grid-template-columns:224px minmax(0,1fr);gap:clamp(22px,4vw,60px);align-items:start}
+body.mh .rail{flex-direction:column;align-items:stretch;gap:4px;padding:8px;top:18px;box-shadow:none;background:white}
+body.mh .rail a,#more a{display:flex;align-items:center;gap:12px;min-height:48px;position:relative}
+.account svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#bag-count{font-size:12px;line-height:20px;min-width:20px;text-align:center;background:#f0dcb5;color:#513918;border-radius:12px;margin-left:auto}
+body.mh .rail a:last-child,#more{display:none}
+body.mh .screens>section>h2{margin:0 0 18px;font-size:30px}
+body.mh .screens article{border-radius:18px;box-shadow:0 3px 12px #163c3205}
+body.mh .screens article>h3:first-child{margin-top:0}
+body.mh .screens p{line-height:1.6}
+body.mh .screens label{font-weight:650}
+body.mh .screens :is(input,textarea,select){max-width:100%;min-width:0;font-weight:450}
+body.mh [aria-invalid=true]{border-color:#ae4026!important}
+.mh .errorlist{padding:0;list-style:none;font-size:14px}
+.club-strip,body.mh .screens .card{background:repeating-radial-gradient(ellipse at 108% 140%,transparent 0 14px,#f6dfaa1a 15px 16px,transparent 17px 25px),linear-gradient(115deg,#113e32,#216151);color:#fff}
+.club-strip{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:20px;padding:26px 30px;margin-bottom:32px}
+.club-strip a{text-decoration:none}
+.club-strip strong{display:block;font:600 30px 'Playfair Display',serif}
+.club-strip small,.card small{color:#f5dcad}
+.club-strip a+a,.mh .card #club-card summary{background:#faefd9;color:#173c31;border-radius:12px;padding:14px 18px;font-size:14px;font-weight:750}
+.club-strip a+a:hover,.mh .card #club-card summary:hover{background:#ffdf9f}
+.mh .card #club-card img{display:block;margin:16px auto;border-radius:12px}
+.mh .card #club-card{margin-block:14px}
+.mh .card h2 span{font:500 20px Manrope,sans-serif}
+.mh .empty-visit{background:linear-gradient(90deg,#fff 38%,#fffc 58%,#fff0 86%),url('../photos/muller-hall-exterior.webp') center 53%/cover}
+.mh .empty-visit p{max-width:52%}
+.shortcuts,.pair,.portrait,.save-row{display:flex;gap:18px;align-items:center}
+.pair{align-items:flex-start}
+.pair>div,.shortcuts>a,.portrait>div{flex:1;min-width:0}
+.shortcuts a{padding:20px;border:1px solid var(--line);border-radius:15px;text-align:center;text-decoration:none;background:white;font-weight:700}
+.shortcuts a:hover,#more a:hover{background:#e6ece3}
+.portrait img{object-fit:cover;border-radius:50%;background:#edf1eb}
+body.mh .portrait input[type=file]{font-size:14px;background:none;border:none;padding:0}
+.portrait ::file-selector-button{border:none;background:#edf1eb;border-radius:10px;padding:13px;font:inherit;color:#154838;cursor:pointer;margin-right:10px}
+.portrait small{letter-spacing:0;font-weight:500}
+.portrait label{margin:3px 0}
+.save-row{flex-wrap:wrap;font-size:13px}
+.mh .danger summary,.mh .danger button.sub{color:#912c21}
+.mh .danger button{background:#912c21}
+.mh .visit-state{padding:6px 12px;background:#edf2ed;color:#244a3b;border-radius:14px;font-size:14px}
+.mh .state-new{background:#fff0d4;color:#754613}
+.mh .state-cancelled{background:#f6e8e3;color:#8c392b}
+.mh .welcome button{width:100%}
+.mh .welcome summary{text-align:center}
+.mh .welcome input[name=code]{text-align:center;letter-spacing:.3em;font-size:24px;font-weight:700}
+.mh .welcome article> a:last-child{display:block;text-align:center;margin-top:22px}
+@media(max-width:760px){
+ body.mh:has(.account){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ body.mh header,body.mh main{width:92%}
+ body.mh header{gap:8px;padding:13px 0}
+ body.mh header .brand{font-size:clamp(13px,3.6vw,16px);letter-spacing:.4px}
+ body.mh header .solid{font-size:12px;padding:12px 9px}
+ body.mh .intro{padding:22px 0;gap:13px}
+ body.mh .intro img,.monogram{width:46px;height:46px}
+ .account{display:block}
+ body.mh .rail{position:static;display:grid;grid-template-columns:repeat(2,1fr);margin-bottom:20px}
+ body.mh .enhanced .rail{display:flex;position:fixed;inset:auto 0 0;flex-direction:row;gap:0;justify-content:space-around;border-radius:18px 18px 0 0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 22px #143b3314;margin:0}
+ body.mh .enhanced .rail a{display:flex;flex-direction:column;gap:4px;font-size:11px;min-width:0;flex:1;padding:8px 0}
+ body.mh .enhanced .rail a:nth-child(n+5):not(:last-child){display:none}
+ .enhanced #more:not([hidden]){display:block}
+ #more a{font-weight:700;text-decoration:none}
+ #more a+a{border-top:1px solid var(--line)}
+ #more a:after{content:'›';margin-left:auto}
+ .enhanced #bag-count{position:absolute;top:0;left:54%;font-size:10px;line-height:17px;min-width:17px}
+ .club-strip{padding:20px 15px;margin-bottom:24px}
+ .club-strip strong{font-size:23px}
+ .club-strip small{font-size:10px;letter-spacing:.7px}
+ .club-strip a+a{font-size:12px;padding:13px 10px}
+ body.mh .screens>section>h2{font-size:25px;margin-bottom:14px}
+ .shortcuts{gap:8px}
+ .shortcuts a{padding:15px 6px;font-size:13px}
+ .pair{display:block}
+ .mh .empty-visit{padding-top:135px;background:linear-gradient(0deg,#fff 60%,#fff0 90%),url('../photos/muller-hall-exterior.webp') center 30%/100% auto no-repeat,#fff}
+ .mh .empty-visit p{max-width:none}
+ .mh .screens .solid,.mh .save-row button{width:100%;text-align:center}
+ .mh .screens button{min-height:44px}
+ .mh .portrait img{width:52px;height:52px}
+ body.mh .screens .portrait input[type=file]{font-size:12px}
+ .mh footer{font-size:13px;padding:24px 0}
+}
+.mh .account [hidden]{display:none!important}
+.mh main>.notice{padding:14px 18px;margin-bottom:0}
+body.mh .portrait .photo-pick{display:block;position:relative;width:fit-content;padding:12px 16px;border-radius:12px;background:#edf1eb;overflow:hidden}
+body.mh .portrait .photo-pick:hover{background:#e2ebdf}
+body.mh .portrait .photo-pick:focus-within{outline:2px solid #996424}
+body.mh .portrait .photo-pick input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;height:100%}
+#photo-status{display:block;font-size:13px}
+.mh .screens :is(input,textarea,select,button,summary){scroll-margin-block:86px}
+@media(max-width:760px){
+ .mh .empty-visit{background:linear-gradient(0deg,#fff 0 calc(100% - 135px),transparent calc(100% - 58px)),url('../photos/muller-hall-exterior.webp') center top/100% auto no-repeat,#fff}
+}

@@ -1,0 +1,1 @@
+{% for group,entries in groups %}<details open><summary>{{ group }}</summary>{% for k,t,u in entries %}<a href="{{ u }}" {% if k == key %}aria-current="page"{% endif %}>{{ t }}{% if k == 'cart' and rows %} · {{ rows|length }}{% endif %}</a>{% endfor %}</details>{% endfor %}

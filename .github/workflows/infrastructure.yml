@@ -1,0 +1,70 @@
+name: PostgreSQL and Redis integration
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  services:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: muller_ci
+          POSTGRES_USER: muller_ci
+          POSTGRES_PASSWORD: local-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U muller_ci -d muller_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DJANGO_DEBUG: 'True'
+      DB_ENGINE: postgresql
+      POSTGRES_DB: muller_ci
+      POSTGRES_USER: muller_ci
+      POSTGRES_PASSWORD: local-ci-only
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: '5432'
+      POSTGRES_SSLMODE: disable
+      MULLER_TEST_REDIS_URL: redis://127.0.0.1:6379/15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-infrastructure.lock.txt
+      - run: python manage.py migrate --noinput
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py collectstatic --noinput
+      - run: python manage.py test --noinput
+      - run: python manage.py test tests.integration_v35 --noinput
+      - run: python manage.py check_runtime
+        env:
+          REDIS_URL: redis://127.0.0.1:6379/15
+      - name: Native PostgreSQL archive and isolated restore
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '5432'
+          PGUSER: muller_ci
+          PGPASSWORD: local-ci-only
+          PGDATABASE: muller_ci
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          python manage.py shell -c "from django.contrib.auth import get_user_model; get_user_model().objects.create_user(username='backup_ci_fixture')"
+          python manage.py backup_db --dir "$RUNNER_TEMP/pg-backups"
+          python manage.py verify_latest_backup --dir "$RUNNER_TEMP/pg-backups"
+          createdb muller_restore_ci
+          pg_restore --exit-on-error --no-owner --no-acl --dbname=muller_restore_ci "$RUNNER_TEMP"/pg-backups/*.dump
+          test "$(psql -d muller_restore_ci -At -c "select count(*) from auth_user where username='backup_ci_fixture'")" = 1
+          test "$(psql -d muller_restore_ci -At -c "select count(*) from django_migrations")" -gt 0

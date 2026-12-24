@@ -1,0 +1,18 @@
+{% if dish %}<p><a href="/my/menu/">← К меню</a></p><article>
+{% if dish.photo_hash %}<img class="cover" src="{% url 'menu_photo' dish.pk dish.photo_hash %}" alt="">{% endif %}<small>{{ dish.section.title }}</small><h2>{{ dish.name }}</h2>
+<p>{{ dish.description }}</p><p>{{ dish.weight }} · {{ dish.price|default:"Цена по запросу" }} {% if dish.price %}₽{% endif %}</p>
+{% if dish.nutrition %}<p>КБЖУ · {{ dish.nutrition }}</p>{% endif %}<p>Аллергены · {{ dish.allergens|default:"уточните у сотрудника" }}</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="inside" value="1"><input type="hidden" name="item" value="{{ dish.pk }}">
+{% if dish.price and not dish.effective_stopped %}<label>Порции<input type="number" min="1" max="99" name="qty" value="1"></label><button name="action" value="add">В корзину</button>{% else %}<p>Сейчас недоступно для заказа.</p>{% endif %}
+<button name="action" value="favorite" class="sub">{% if dish.pk in favs %}Убрать из избранного{% else %}В избранное{% endif %}</button></form>
+<p><a href="/my/cart/">Корзина и пожелания →</a></p></article>
+{% if average %}<p>Средняя оценка · {{ average|floatformat:1 }}/5</p>{% endif %}
+{% if can_rate %}<article><h3>Как вам блюдо?</h3><form method="post">{% include "member/token.html" %}<input type="hidden" name="dish" value="{{ dish.pk }}"><label>Ваша оценка<input type="number" min="1" max="5" required name="score" value="{{ rating.score }}"></label>
+<label>Комментарий для заведения<input name="comment" maxlength="400" value="{{ rating.comment }}"></label><button name="action" value="rate_dish">Сохранить оценку</button></form></article>{% endif %}
+{% if related %}<h2>Из этой же категории</h2>{% include "member/pages/list.html" with dishes=related %}{% endif %}
+{% else %}<article><form><label>Название или ингредиент<input name="q" type="search" value="{{ request.GET.q }}" placeholder="Например, лосось"></label>
+<div class="pair"><div><label>Раздел<select name="section"><option value="">Все блюда</option>{% for s in sections %}<option value="{{ s.pk }}" {% if request.GET.section == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.group.title }} · {{ s.title }}</option>{% endfor %}</select></label></div>
+<div><label>Сортировка<select name="sort"><option value="">По меню</option><option value="low" {% if request.GET.sort == "low" %}selected{% endif %}>Сначала дешевле</option><option value="high" {% if request.GET.sort == "high" %}selected{% endif %}>Сначала дороже</option><option value="name" {% if request.GET.sort == "name" %}selected{% endif %}>По названию</option></select></label></div></div>
+<details {% if avoid or request.GET.vegan or request.GET.max %}open{% endif %}><summary>Состав и стоимость</summary><label>Исключить слова через запятую<input name="avoid" value="{{ avoid }}"></label><p>При аллергии уточните состав у сотрудника.</p><label>Цена до, ₽<input type="number" min="1" name="max" value="{{ request.GET.max }}"></label><label><input type="checkbox" name="vegan" {% if request.GET.vegan %}checked{% endif %}> Веганские блюда</label></details>
+<div class="row"><button>Найти блюда</button><a href="?avoid=">Сбросить</a><a href="/my/favorites/">Избранное</a></div></form></article>
+{% include "member/pages/list.html" with dishes=catalog %}{% include "member/pages/pager.html" with page=catalog %}{% endif %}

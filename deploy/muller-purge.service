@@ -1,0 +1,9 @@
+[Unit]
+Description=Удаление просроченных заявок Muller Hall (срок хранения ПДн)
+
+[Service]
+Type=oneshot
+User=muller
+WorkingDirectory=/opt/muller
+# --days должен совпадать со сроком в политике конфиденциальности (PRIVACY_RETENTION)
+ExecStart=/opt/muller/.venv/bin/python manage.py purge_requests --days 365

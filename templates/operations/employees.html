@@ -1,0 +1,25 @@
+{% extends 'operations/base.html' %}
+{% block title %}Сотрудники · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><h1>Сотрудники</h1><p class="muted">Управление должностями, доступом, сменами и графиком.</p></div><div class="staff-page-actions"><a class="btn btn-light" href="{% url 'staff_schedule' %}">График работы</a><a class="btn btn-primary" href="{% url 'employee_add' %}">+ Сотрудник</a></div></section>
+<section class="work-panel">
+  <div class="staff-time-kpis"><div class="staff-time-stat"><span>Всего аккаунтов</span><strong>{{ counts.total }}</strong></div><div class="staff-time-stat"><span>Активных</span><strong>{{ counts.active }}</strong></div><div class="staff-time-stat"><span>Открытых смен</span><strong>{{ counts.on_shift }}</strong></div></div>
+  <form method="get" class="work-menu-filter">
+    <label class="work-filter-search"><span>Имя или логин</span><input name="q" type="search" value="{{ q }}" placeholder="Поиск сотрудника"></label>
+    <label><span>Должность</span><select name="role"><option value="">Все</option>{% for role in roles %}<option value="{{ role }}" {% if role == role_filter %}selected{% endif %}>{{ role }}</option>{% endfor %}</select></label>
+    <label><span>Статус</span><select name="state"><option value="">Все</option><option value="active" {% if state_filter == 'active' %}selected{% endif %}>Активные</option><option value="disabled" {% if state_filter == 'disabled' %}selected{% endif %}>Отключённые</option><option value="on_shift" {% if state_filter == 'on_shift' %}selected{% endif %}>В смене</option></select></label>
+    <button class="btn btn-primary">Найти</button><a class="btn btn-light" href="{% url 'employees' %}">Сбросить</a>
+  </form>
+  <p class="muted">Найдено: {{ employees|length }}</p>
+  <div class="staff-employee-list">
+  {% for employee in employees %}<article class="staff-employee-row">
+    <div class="crm-identity"><span class="avatar">{{ employee.username|slice:":1"|upper }}</span><div><strong>{{ employee.get_full_name|default:employee.username }}</strong><small>{{ employee.username }}</small></div></div>
+    <div><small>Должность</small><b>{{ employee.position }}</b></div>
+    <div><span class="status {% if employee.is_active %}status-confirmed{% else %}status-cancelled{% endif %}">{% if employee.is_active %}Активен{% else %}Отключён{% endif %}</span><small>{% if employee.on_shift %}Смена открыта{% else %}Вне смены{% endif %}</small></div>
+    <div><small>Плановая смена</small>{% if employee.next_plan %}<b>{{ employee.next_plan.starts_at|date:'d.m H:i' }}</b>{% else %}<span class="muted">Нет</span>{% endif %}<a class="work-text-link" href="{% url 'staff_schedule' %}?employee={{ employee.pk }}{% if employee.next_plan %}&amp;week={{ employee.next_plan.starts_at|date:'Y-m-d' }}{% endif %}">График</a></div>
+    <div>{% if employee.editable %}<a class="btn btn-light btn-sm" href="{% url 'employee_edit' employee.pk %}">Изменить</a>{% else %}<span class="muted">Защищён</span>{% endif %}</div>
+  </article>{% empty %}<p class="work-empty">Сотрудники не найдены.</p>{% endfor %}
+  </div>
+</section>
+<section class="panel crm-history"><h2>Доступ по должностям</h2><ul class="crm-role-list"><li><strong>Главный администратор</strong> — настройки, CRM, бронирования, цены, схема, персонал, журнал, CSV.</li><li><strong>Администратор</strong> — CRM, бронирования, рассадка, стоп-лист, оперативное распределение работы официантов и барменов.</li><li><strong>Бармен</strong> — меню, стоп-лист, личный график и время.</li><li><strong>Официант</strong> — меню и схема зала без личных данных, обслуживание текущей смены, личный график и время.</li></ul></section>
+{% endblock %}

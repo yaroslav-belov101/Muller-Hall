@@ -1,0 +1,63 @@
+{% extends 'operations/base.html' %}
+{% block title %}Карточка гостя · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><a class="back-link" href="{% url 'customer_list' %}">← База гостей</a><h1>{{ customer.guest_name }}</h1><p class="muted"><a href="tel:{{ customer.guest_phone }}">{{ customer.guest_phone }}</a> · Карточка №{{ customer.pk }}</p></div><div class="crm-tags">{% if customer.completed >= 2 %}<span class="crm-tag">Повторный гость</span>{% endif %}{% if customer.favorite %}<span class="crm-tag crm-tag-neutral">Отмечен сотрудником</span>{% endif %}</div></section>
+{% if customer.distinct_names > 1 %}<p class="crm-callout">В заявках этого номера указаны разные имена. Это может быть общий или переоформленный номер. Уточните у посетителя, прежде чем использовать сохранённые предпочтения.</p>{% endif %}
+<div class="crm-metrics">
+  <div class="crm-metric"><span>Всего заявок</span><strong>{{ customer.total_visits }}</strong></div>
+  <div class="crm-metric"><span>Завершено</span><strong>{{ customer.completed }}</strong></div>
+  <div class="crm-metric"><span>Первый визит с датой</span><strong>{{ customer.first_visit|date:"d.m.Y"|default:"—" }}</strong></div>
+  <div class="crm-metric"><span>Последний визит</span><strong>{{ customer.last_visit|date:"d.m.Y"|default:"—" }}</strong></div>
+  <div class="crm-metric"><span>Открытые: сегодня и позже</span><strong>{{ customer.upcoming }}</strong><small>{{ customer.next_visit|date:"d.m.Y"|default:"" }}</small></div>
+  <div class="crm-metric"><span>Отменено / из них неявки</span><strong>{{ customer.cancelled }} / {{ customer.no_show }}</strong></div>
+</div>
+<div class="crm-detail-grid">
+  <section class="panel crm-details">
+    <h2>Предпочтения гостя</h2><p class="muted">Заполняйте только со слов гостя и для обслуживания. Не сохраняйте чувствительные данные.</p>
+    {% if can_change %}
+    <form method="post" class="crm-note-form">{% csrf_token %}{{ form.version }}{{ form.non_field_errors }}{{ form.version.errors }}
+      <label class="crm-checkbox">{{ form.favorite }} <span>{{ form.favorite.label }}</span></label>{{ form.favorite.errors }}
+      <div class="crm-preference-fields">
+        <label for="{{ form.preferred_seating.id_for_label }}">{{ form.preferred_seating.label }}{{ form.preferred_seating }}{{ form.preferred_seating.errors }}</label>
+        <label for="{{ form.preferred_service.id_for_label }}">{{ form.preferred_service.label }}{{ form.preferred_service }}{{ form.preferred_service.errors }}</label>
+      </div>
+      <label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>{{ form.note }}{{ form.note.errors }}
+      <button class="btn btn-primary" type="submit" name="action" value="save">Сохранить карточку</button>
+    </form>
+    <details class="crm-privacy"><summary>Очистить предпочтения</summary>
+      <p class="muted">Удаляет отметку, размещение, услугу и заметку. Не удаляет бронирования и историю заявок.</p>
+      <form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ customer.updated_at.isoformat }}"><input type="hidden" name="action" value="clear"><label class="crm-checkbox"><input type="checkbox" name="confirm_clear" value="1" required> Подтверждаю очистку</label><button class="btn btn-light" type="submit">Очистить</button></form>
+    </details>
+    {% else %}
+    <dl class="crm-facts"><dt>Размещение</dt><dd>{{ customer.get_preferred_seating_display|default:"Не указано" }}</dd><dt>Услуга</dt><dd>{{ customer.get_preferred_service_display|default:"Не указано" }}</dd><dt>Заметка</dt><dd>{{ customer.note|default:"Нет заметок" }}</dd></dl>
+    {% endif %}
+  </section>
+  <section class="panel crm-details">
+    <h2>Завершённые посещения</h2>
+    {% if service_history %}
+    <div class="crm-service-list">{% for row in service_history %}<div class="crm-service-row"><div><span>{{ row.label }}</span><strong>{{ row.count }}</strong></div><div role="presentation" class="crm-track"><span style="width:{% widthratio row.count customer.completed 100 %}%"></span></div></div>{% endfor %}</div>
+    {% else %}<p class="empty">Пока нет завершённых заявок.</p>{% endif %}
+    <h2 class="crm-section-heading">Возможные дубли</h2>
+    <p class="muted">Совпадение полного имени при разных номерах. Проверяется вся сохранённая история; это не подтверждение личности.</p>
+    {% for candidate in candidates %}<div class="crm-candidate"><div><strong>{{ candidate.guest_name }}</strong><small>Номер заканчивается на {{ candidate.guest_phone|slice:"-4:" }} · {{ candidate.completed }} завершено</small></div><a class="btn btn-light btn-sm" href="{% url 'customer_detail' candidate.pk %}">Сравнить</a></div>{% empty %}<p class="muted">Других карточек с таким полным именем не найдено.</p>{% endfor %}
+    {% if more_candidates %}<a href="{% url 'customer_list' %}?filter=duplicates">Показать список возможных дублей</a>{% endif %}
+  </section>
+</div>
+<section class="panel crm-history">
+  <h2>История заявок</h2>
+  <form method="get" class="crm-history-filter">
+    <label>Статус<select name="status"><option value="">Все статусы</option>{% for value,label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>Услуга<select name="service"><option value="">Все услуги</option>{% for value,label in services %}<option value="{{ value }}"{% if service == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button class="btn btn-primary" type="submit">Показать</button><a class="btn btn-light" href="{% url 'customer_detail' customer.pk %}">Сбросить</a>
+  </form>
+  <div class="crm-rows">{% for item in page %}<article class="crm-row crm-history-row">
+    <div><strong>{{ item.get_service_display }}</strong><small>№{{ item.pk }} · {{ item.name }}</small>{% if item.table %}<small>Место: {{ item.table.label }}</small>{% endif %}</div>
+    <div><small>Дата посещения</small><b>{{ item.visit_date|date:"d.m.Y"|default:"—" }} {{ item.visit_time|time:"H:i" }}</b></div>
+    <div><small>Гостей</small><b>{{ item.guests }}</b></div>
+    <div><span class="status status-{{ item.status }}">{{ item.get_status_display }}</span>{% if item.status == 'cancelled' %}<small>{{ item.get_cancellation_reason_display|default:"Причина не указана" }}</small>{% endif %}</div>
+    <a class="btn btn-light btn-sm" href="{% url 'request_detail' item.pk %}">Заявка</a>
+  </article>{% empty %}<p class="empty">Нет заявок по выбранным фильтрам.</p>{% endfor %}</div>
+  {% include 'operations/_pagination.html' %}
+</section>
+<p class="muted crm-footnote">Статистика строится по сохранённой истории контактного номера, а не по удостоверенной личности. Архив удалённых заявок не привязан к карточке.</p>
+{% endblock %}

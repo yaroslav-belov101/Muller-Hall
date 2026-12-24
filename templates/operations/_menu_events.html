@@ -1,0 +1,18 @@
+<div class="menu-event-list">
+{% for event in page %}
+  <article class="menu-event">
+    <div><strong>{{ event.get_action_display }}</strong><small>{{ event.item_name }}{% if not event.item_id %} · удалённая позиция{% endif %}</small></div>
+    <div>
+      {% if event.kind == 'price' %}
+        {% if event.before_value != None %}{{ event.before_value|floatformat:2 }} ₽{% else %}Без цены{% endif %} → {% if event.after_value != None %}{{ event.after_value|floatformat:2 }} ₽{% else %}Без цены{% endif %}
+      {% elif event.kind == 'stock' %}
+        {% if event.before_value != None %}{{ event.before_value|floatformat:0 }}{% else %}Не учтён{% endif %} → {% if event.after_value != None %}{{ event.after_value|floatformat:0 }} порц.{% else %}Не учтён{% endif %}
+        {% if event.action == 'order_send' %}<small>Заказ №{{ event.details.order_id }}</small>{% endif %}{% if event.action == 'enable' or event.action == 'threshold' %}<small>Порог: {{ event.details.threshold_before|default_if_none:"—" }} → {{ event.details.threshold_after|default_if_none:"—" }}</small>{% endif %}
+      {% elif event.kind == 'category' %}{{ event.details.before_label }} → {{ event.details.after_label }}
+      {% else %}{% if event.before_value == 1 %}Да{% else %}Нет{% endif %} → {% if event.after_value == 1 %}Да{% else %}Нет{% endif %}{% endif %}
+    </div>
+    <div><small>{{ event.created_at|date:"d.m.Y H:i" }}</small><small>{% if event.actor %}{{ event.actor.get_full_name|default:event.actor.username }}{% else %}Учётная запись удалена{% endif %}</small></div>
+  </article>
+{% empty %}<p class="empty">Сохранённых операций пока нет.</p>{% endfor %}
+</div>
+{% include 'operations/_pagination.html' %}

@@ -1,0 +1,39 @@
+<section class="work-panel work-service-panel" id="service-list">
+  <div class="work-section-head"><div><h2>Обслуживание</h2><p class="work-section-subtitle">Брони ваших столов на рабочую дату</p></div><a class="btn btn-light btn-sm" href="{{ service_return }}">Обновить</a></div>
+  <nav class="work-service-filters" aria-label="Фильтр обслуживания">
+    {% for key, text, count in service_filters %}<a href="{% url 'workspace' %}?service_filter={{ key }}" class="work-filter {% if service_filter == key %}current{% endif %}" {% if service_filter == key %}aria-current="page"{% endif %}><span>{{ text }}</span><strong>{{ count }}</strong></a>{% endfor %}
+  </nav>
+  <div class="work-service-list">
+    {% for row in service_rows %}
+    <article class="work-service-card state-{{ row.group }}" data-booking="{{ row.id }}">
+      <div class="work-service-card-head">
+        <div class="work-table-name"><small>Стол / зона</small><h3>{{ row.table_label }}</h3><span>{% if row.walkin %}Без брони{% else %}Бронь №{{ row.id }} · {{ row.service }}{% endif %}</span></div>
+        <span class="work-service-state">{{ row.state_label }}</span>
+      </div>
+      <div class="work-service-meta"><div><small>Время</small><strong>{{ row.visit_time|time:'H:i'|default:'Уточняется' }}{% if row.night %} <span class="work-next-day">+1 день</span>{% endif %}</strong></div><div><small>Гостей</small><strong>{{ row.guests }}</strong></div>{% if row.duration %}<div><small>Длительность</small><strong>{{ row.duration }}</strong></div>{% endif %}</div>
+      {% if row.late %}<p class="work-warning">Время брони уже наступило.</p>{% endif %}
+      {% if row.reason %}<p class="work-review">{{ row.reason }}</p>{% else %}
+      <form method="post" action="{% url 'hall_seat' %}" class="work-service-actions">
+        {% csrf_token %}<input type="hidden" name="request" value="{{ row.id }}"><input type="hidden" name="version" value="{{ row.version }}"><input type="hidden" name="return_to" value="{{ service_return }}">
+        {% if row.can_arrive %}<button class="btn btn-primary" name="action" value="seated">Гости пришли</button>{% endif %}
+        {% if row.can_bill %}<button class="btn btn-primary" name="action" value="bill">Счёт</button>{% endif %}
+        {% if row.can_seated %}<button class="btn btn-light" name="action" value="seated">Вернуть к обслуживанию</button>{% endif %}
+        {% if row.can_free %}<button class="btn btn-light" name="action" value="free" data-confirm="Отметить визит завершённым и освободить стол?">Освободить стол</button>{% endif %}
+      </form>
+      {% endif %}
+      {% if row.can_order and perms.operations.manage_serviceorder %}<a class="btn btn-primary" href="{% url 'visit_order' row.id %}">Заказ и счёт</a>{% if row.order_open %}<small class="muted">Закройте заказ перед освобождением стола.</small>{% endif %}{% endif %}
+      {% if row.table_id %}<a class="work-text-link" href="{% url 'hall' %}?table={{ row.table_id }}">Открыть на схеме →</a>{% endif %}
+    </article>
+    {% empty %}
+      <p class="work-empty">{% if not shift %}Откройте смену, чтобы получить назначения и начать работу.{% elif not assignments %}Ожидайте, пока администратор закрепит столы.{% else %}Нет броней с выбранным состоянием.{% endif %}</p>
+    {% endfor %}
+  </div>
+</section>
+<section class="work-panel">
+  <div class="work-section-head"><h2>Мои столы и зоны</h2><span class="work-count">{{ assignments|length }}</span></div>
+  <div class="work-table-grid">
+    {% for a in assignments %}<a class="work-table" href="{% url 'hall' %}?table={{ a.table_id }}"><strong>{{ a.table.label }}</strong><small>{{ a.service_status }}</small>{% if a.table.seats %}<small>{{ a.table.seats }} мест</small>{% endif %}</a>
+    {% empty %}<p class="muted">{% if shift %}Администратор ещё не закрепил столы.{% else %}Откройте смену, чтобы получить столы.{% endif %}</p>{% endfor %}
+  </div>
+  <a class="btn btn-light" href="{% url 'hall' %}">Открыть схему зала</a>
+</section>

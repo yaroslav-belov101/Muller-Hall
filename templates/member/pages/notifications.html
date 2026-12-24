@@ -1,0 +1,5 @@
+<div class="filters"><a href="?">Все</a><a href="?filter=new">Непрочитанные · {{ unread }}</a><a href="?filter=Визиты">Визиты</a><a href="?filter=Заказы">Заказы</a><a href="?filter=Обращения">Обращения</a><a href="?filter=Подарки">Подарки</a><a href="?filter=Афиша">Афиша</a></div>
+<article>{% if unread %}<form method="post">{% include "member/token.html" %}{% for id,kind,label,target in notices %}<input type="hidden" name="notice" value="{{ id }}">{% endfor %}<button name="action" value="read">Прочитать все</button></form>{% endif %}
+<div class="inbox">{% for id,kind,label,target in notices %}{% if not request.GET.filter or request.GET.filter == kind or request.GET.filter == "new" and id not in prefs.read %}<p><a href="{{ target }}">{% if id not in prefs.read %}● {% endif %}{{ label }}</a></p>{% endif %}{% endfor %}</div>
+<p class="empty-msg">Новых событий в этом разделе нет.</p><a href="/my/settings/">Настройки уведомлений →</a></article>
+{% if local_demo %}<button type="button" id="demo-notices">Уведомления браузера</button><p id="demo-notice-help">Оставьте кабинет открытым.</p>{% endif %}

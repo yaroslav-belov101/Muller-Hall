@@ -1,0 +1,4 @@
+{% for k,t in services.items %}{% if k != 'table' %}<article><small>ВОЗМОЖНОСТИ ЗАЛА</small><h3>{{ t }}</h3><p>{% if k == 'bowling' %}{{ site.bowling|default:"Выберите время и дорожку для своей компании. Тариф уточните у администратора." }}{% else %}{{ site.billiards|default:"Выберите стол и продолжительность игры. Тариф уточните у администратора." }}{% endif %}</p>
+<a class="solid" href="/?repeat={{ k }}#booking">Забронировать</a> {% if 'hall' not in site.disabled %}<a href="/my/hall/?service={{ k }}">Посмотреть места</a>{% endif %}</article>{% endif %}{% endfor %}
+<article><h3>Детская зона</h3><p>{{ site.kids|default:"Уточните часы работы и возрастные ограничения перед визитом." }}</p><a href="tel:+78362513330">Позвонить в заведение</a></article>
+{% if "friends" not in site.disabled %}<a class="solid" href="/my/friends/">Спланировать вечер →</a>{% endif %}

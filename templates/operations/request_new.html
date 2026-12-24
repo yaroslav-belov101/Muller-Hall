@@ -1,0 +1,24 @@
+{% extends 'operations/base.html' %}
+{% block title %}Новая заявка · Muller Hall{% endblock %}
+{% block page_heading %}Новая заявка{% endblock %}
+{% block body %}
+<section class="panel booking-editor-panel">
+  <div class="panel-heading"><div><p class="eyebrow">НОВАЯ БРОНЬ</p><h2>Создание бронирования</h2></div><span class="status status-confirmed">Подтверждение автоматически</span></div>
+  <p class="muted">Заполните данные гостя, выберите дату, время и стол. Бронь будет создана со статусом «Подтверждена».</p>
+  {% if free_mode %}<p class="muted">Перед сохранением система повторно проверит свободный интервал и вместимость. Если данные изменились, предложит выбрать другой стол или время.</p>{% endif %}
+  <form method="post" class="stack-form form-grid">{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      {% if field.is_hidden %}{{ field.errors }}{{ field }}{% else %}
+      {% if field.name == "service" %}<h3>Гость и услуга</h3>{% elif field.name == "visit_date" %}<h3>Дата и размещение</h3>{% elif field.name == "comment" %}<h3>Дополнительно</h3>{% endif %}
+      <div class="booking-field field-{{ field.name }}">{{ field.label_tag }}{{ field.errors }}{{ field }}
+        {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+      </div>
+      {% endif %}
+    {% endfor %}
+    {% if not free_mode %}<label class="conflict-confirm"><input type="checkbox" name="confirm_conflict" value="1"> Разрешить пересечение с другой бронью (только после проверки)</label>{% endif %}
+    <div class="booking-footer"><button class="btn btn-primary form-submit" type="submit">Создать бронь</button>
+    <a class="btn btn-light form-submit" href="{% url 'request_list' %}">Отмена</a></div>
+  </form>
+</section>
+{% endblock %}

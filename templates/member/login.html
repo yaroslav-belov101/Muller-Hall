@@ -1,0 +1,28 @@
+{% extends "member/base.html" %}
+{% block main %}
+<section class="welcome"><div class="photo"></div><article>
+<small>MÜLLER HALL</small><h1>{% if challenge %}Введите код{% else %}Вход в кабинет{% endif %}</h1>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+{% if challenge %}
+<p>{% if demo_codes %}В тестовом режиме код для {{ challenge.0 }} появится в терминале сервера.{% else %}Отправили код на {{ challenge.0 }}.{% endif %} Код действует 5 минут.</p>
+<form method="post">{% csrf_token %}
+<label>6 цифр<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" autofocus required></label>
+{% if request.session.recent_guest_visit %}<label><input type="checkbox" name="attach" value="yes"> Добавить последнюю заявку из этого браузера. Доступно 30 минут при совпадении подтверждённого телефона или почты с заявкой.</label>{% endif %}
+<button name="action" value="verify">Войти</button>
+<button class="sub" name="action" value="reset" formnovalidate>Изменить контакт или запросить новый код</button></form>
+{% else %}
+<p>Войдите по коду. Если вы здесь впервые, кабинет создастся автоматически.</p>
+<form method="post">{% csrf_token %}
+<label>Электронная почта или телефон<input name="identity" value="{{ request.POST.identity }}" maxlength="254" placeholder="Email или +79991234567" autocomplete="username" required></label>
+<label><input type="checkbox" name="consent" required> Согласен на <a href="/privacy/">обработку данных</a> для создания кабинета и входа.</label>
+<button name="action" value="send">Получить код →</button></form>
+<details {% if request.POST.action == 'password' %}open{% endif %}><summary>Войти по паролю</summary>
+<form method="post">{% csrf_token %}
+<label>Почта или телефон<input name="login" value="{{ request.POST.login }}" autocomplete="username" maxlength="254" required></label>
+<label>Пароль<input name="password" type="password" maxlength="128" autocomplete="current-password" required></label>
+<button name="action" value="password">Войти по паролю</button></form>
+<p>Забыли пароль? Войдите по коду и задайте новый пароль в профиле.</p></details>
+<p>Чтобы видеть свои брони и баллы, всегда входите с одним и тем же телефоном или почтой.</p>
+{% endif %}
+<a href="/#booking">Забронировать без входа</a>
+</article></section>{% endblock %}

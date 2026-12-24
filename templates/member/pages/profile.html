@@ -1,0 +1,20 @@
+<section id="profile"><h2>Мой профиль</h2>
+{% if form.errors %}<p role="alert" class="notice">Профиль не сохранён. Проверьте отмеченные поля.</p>{% endif %}
+<form method="post" enctype="multipart/form-data" id="edit-profile">{% csrf_token %}
+{{ form.non_field_errors }}
+<article><h3>Личные данные</h3>
+<p>Контакт для входа · <strong>{{ m.identity }}</strong></p>
+<div class="portrait"><img id="avatar-preview" width="72" height="72" alt="Фото профиля" {% if not m.avatar %}hidden{% endif %} src="/my/avatar/">
+<span id="avatar-letter" class="monogram" {% if m.avatar %}hidden{% endif %}>{{ m.name|default:m.identity|first|upper }}</span>
+<div><label class="photo-pick" for="id_photo">{% if m.avatar %}Сменить фото{% else %}Загрузить фото{% endif %}{{ form.photo }}</label><span id="photo-status" role="status"></span><small>JPEG, PNG или WebP до 3 МБ</small>{{ form.photo.errors }}
+{% if m.avatar %}<label>{{ form.clear_photo }} Удалить фото при сохранении</label>{% endif %}</div></div>
+<label>Как к вам обращаться{{ form.name }}</label>{{ form.name.errors }}
+<div class="pair"><div><label>Телефон для бронирования{{ form.phone }}</label>{{ form.phone.errors }}</div>
+<div><label>Дата рождения{{ form.birthday }}</label>{{ form.birthday.errors }}</div></div>
+</article>
+<article><h3>Предпочтения при бронировании</h3><p>Подставим их в новую заявку. Вы сможете изменить их до отправки.</p>
+<label>Любимый стол или зона{{ form.favorite_place }}</label>{{ form.favorite_place.errors }}
+<label>Пожелания к размещению{{ form.wishes }}</label>{{ form.wishes.errors }}
+{% if '@' in m.identity %}<label>{{ form.reminders }} Подставлять мою почту для напоминаний о визитах</label>{% else %}<p>Вы вошли по телефону. Если доступны напоминания, укажите почту при бронировании.</p>{% endif %}
+<div class="save-row"><button name="action" value="profile">Сохранить изменения</button><span role="status" id="edit-state"></span></div></article></form>
+<article><h3>Мои посещения</h3><p>Завершено · {{ completed }} &nbsp; Избранных блюд · {{ favs|length }}</p><p>Подано порций · {{ portions }} · Отзывов · {{ reviews_count }}</p>{% if best %}<p>Чаще всего заказываете · {{ best.item_name }}</p>{% endif %}<a href="/my/settings/">Настройки входа и оформления →</a></article></section>

@@ -1,0 +1,47 @@
+{% extends 'operations/base.html' %}
+{% block title %}Гости и CRM · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><h1>Гости и CRM</h1><p class="muted">Карточки по контактным номерам, только за сохранённый срок истории.</p></div>{% if can_export %}<a class="btn btn-light" href="{% url 'customer_segments_export' %}">Сводный CSV</a>{% endif %}</section>
+<details class="metric-fold"><summary>Сегменты гостей и статистика</summary><div class="crm-metrics crm-overview" aria-label="Сегменты клиентской базы">
+  <a class="crm-metric" href="{% url 'customer_list' %}"><span>Карточки гостей</span><strong>{{ metrics.total }}</strong></a>
+  <a class="crm-metric" href="?filter=repeat"><span>Повторные посещения (2+)</span><strong>{{ metrics.repeat }}</strong></a>
+  <a class="crm-metric" href="?filter=first"><span>Одно посещение</span><strong>{{ metrics.first }}</strong></a>
+  <a class="crm-metric" href="?filter=new"><span>Без завершённых визитов</span><strong>{{ metrics.new }}</strong></a>
+  <a class="crm-metric" href="?filter=inactive"><span>Без визита 90+ дней</span><strong>{{ metrics.inactive }}</strong></a>
+  <a class="crm-metric" href="?filter=upcoming"><span>Открытые заявки: сегодня и позже</span><strong>{{ metrics.upcoming }}</strong></a>
+</div></details>
+<section class="panel">
+  <form method="post" action="{% url 'customer_list' %}" id="crm-search" class="crm-search-form">
+    {% csrf_token %}
+    <div class="crm-search-fields">
+      <label class="crm-search-name">Имя или телефон<input type="search" name="q" value="{{ q }}" placeholder="Поиск по истории заявок" maxlength="180" autocomplete="off"></label>
+      <label>Сегмент<select name="filter">{% for value,label in segments %}<option value="{{ value }}"{% if subset == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Услуга в истории<select name="service"><option value="">Все услуги</option>{% for value,label in services %}<option value="{{ value }}"{% if service == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Сортировка<select name="sort">{% for value,label in sorts %}<option value="{{ value }}"{% if sort == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="crm-row-actions"><button class="btn btn-primary" type="submit" name="page" value="1">Найти</button><a class="btn btn-light" href="{% url 'customer_list' %}">Сбросить</a><a class="btn btn-light" href="?filter=duplicates">Проверить возможные дубли</a></div>
+  </form>
+  {% if subset == 'duplicates' %}<p class="crm-callout">Одинаковое полное имя в историях с разными номерами — только подсказка. Карточки не объединяются автоматически.</p>{% endif %}
+  {% if subset == 'inactive' %}<p class="muted">Учитываются карточки с датой последнего завершённого визита не менее 90 дней назад и без открытых заявок на сегодня и позже.</p>{% endif %}
+  <div class="crm-rows">
+    {% for customer in page %}
+    <article class="crm-row crm-customer-row">
+      <div class="crm-identity"><span class="avatar" aria-hidden="true">{{ customer.guest_name|slice:":1"|upper }}</span><div><strong>{{ customer.guest_name }}</strong><small>{{ customer.guest_phone }}</small><div class="crm-tags">{% if customer.completed >= 2 %}<span class="crm-tag">Повторный гость</span>{% endif %}{% if customer.favorite %}<span class="crm-tag crm-tag-neutral">Отмечен</span>{% endif %}{% if customer.distinct_names > 1 %}<span class="crm-tag crm-tag-warning">Разные имена</span>{% endif %}</div></div></div>
+      <div><small>Заявок / завершено</small><b>{{ customer.total_visits }} / {{ customer.completed }}</b></div>
+      <div><small>Последний визит</small><b>{{ customer.last_visit|date:"d.m.Y"|default:"—" }}</b></div>
+      <div><small>Ближайшая заявка</small><b>{{ customer.next_visit|date:"d.m.Y"|default:"—" }}</b></div>
+      <a class="btn btn-light btn-sm" href="{% url 'customer_detail' customer.pk %}">Карточка</a>
+    </article>
+    {% empty %}<p class="empty">Гости не найдены.</p>{% endfor %}
+  </div>
+  <p class="result-count">Найдено: {{ page.paginator.count }}</p>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="pagination" aria-label="Страницы">
+    {% if page.has_previous %}<button class="btn btn-light btn-sm" type="submit" form="crm-search" name="page" value="{{ page.previous_page_number }}">← Назад</button>{% else %}<span class="btn btn-light btn-sm disabled">← Назад</span>{% endif %}
+    <span class="pagination-info">Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<button class="btn btn-light btn-sm" type="submit" form="crm-search" name="page" value="{{ page.next_page_number }}">Вперёд →</button>{% else %}<span class="btn btn-light btn-sm disabled">Вперёд →</span>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+<p class="muted crm-footnote">Сегменты могут пересекаться. Завершённые заявки — не число уникальных людей. Совпадение номера не подтверждает личность; карточка может относиться к семье или общему контакту.</p>
+{% endblock %}

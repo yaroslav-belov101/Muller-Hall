@@ -1,0 +1,36 @@
+name: Container smoke test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure isolated test deployment
+        run: |
+          cp .env.docker.example .env.docker
+          python - <<'PY'
+          import secrets
+          from pathlib import Path
+          p = Path(".env.docker")
+          p.write_text(p.read_text().replace("replace-this-with-a-long-random-secret", secrets.token_urlsafe(64)))
+          PY
+      - name: Build and start
+        run: |
+          docker compose --env-file .env.docker config --quiet
+          docker compose --env-file .env.docker up -d --build --wait --wait-timeout 180
+          curl --fail --silent http://127.0.0.1:8000/health/ready/
+          curl --fail --silent http://127.0.0.1:8000/ > /dev/null
+          docker compose --env-file .env.docker exec -T web python manage.py check
+          docker compose --env-file .env.docker exec -T web python manage.py shell -c "from operations.models import GuestRequest; GuestRequest.objects.create(name='container-fixture', phone='+70000000000', service='table')"
+          docker compose --env-file .env.docker exec -T web python manage.py backup_db
+          docker compose --env-file .env.docker exec -T web python manage.py verify_latest_backup
+      - name: Verify volume survives container replacement
+        run: |
+          docker compose --env-file .env.docker stop guest-jobs
+          docker compose --env-file .env.docker up -d --force-recreate web --wait --wait-timeout 180
+          docker compose --env-file .env.docker exec -T web python manage.py shell -c "from operations.models import GuestRequest; assert GuestRequest.objects.filter(name='container-fixture').count()==1"
+      - name: Cleanup test volume
+        if: always()
+        run: docker compose --env-file .env.docker down -v --remove-orphans

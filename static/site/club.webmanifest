@@ -1,0 +1,27 @@
+{
+  "name": "Мой Müller · Müller Hall",
+  "short_name": "Мой Müller",
+  "start_url": "/my/",
+  "scope": "/my/",
+  "display": "standalone",
+  "background_color": "#f6f3eb",
+  "theme_color": "#183c32",
+  "icons": [
+    {
+      "src": "/static/photos/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/photos/club-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/photos/club-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

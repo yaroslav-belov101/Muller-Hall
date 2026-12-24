@@ -1,0 +1,61 @@
+# Local single-host SQLite profile. Never publish this HTTP port to the internet.
+x-app: &app
+  image: muller-hall:2.0-beta4
+  build: .
+  env_file:
+    - .env.docker
+  environment:
+    DJANGO_SECRET_KEY: "${DJANGO_SECRET_KEY:?Generate a strong DJANGO_SECRET_KEY in .env.docker}"
+    DJANGO_DEBUG: "False"
+    DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+    DJANGO_HTTPS: "False"
+    DJANGO_SSL_REDIRECT: "False"
+    DJANGO_TRUST_PROXY_HEADERS: "False"
+    DB_ENGINE: sqlite
+    SQLITE_DB_PATH: /data/state/db.sqlite3
+    DJANGO_CACHE_DIR: /data/state/cache
+    RATELIMIT_LOCK_FILE: /data/state/ratelimit.lock
+    BACKUP_DIR: /data/state/backups
+    REDIS_URL: ""
+  volumes:
+    - muller-data:/data
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=64m
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  init:
+    <<: *app
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    restart: "no"
+
+  web:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${MULLER_HTTP_PORT:-8000}:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "deploy/container_probe.py"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  guest-jobs:
+    <<: *app
+    command: ["/bin/sh", "deploy/container_jobs.sh"]
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 1m
+
+volumes:
+  muller-data:

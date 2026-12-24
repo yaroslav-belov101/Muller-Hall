@@ -1,0 +1,89 @@
+{% extends 'operations/base.html' %}
+{% load static %}
+{% block title %}Сравнение и загрузка · Müller Hall{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/analytics.css' %}?v=41">{% endblock %}
+{% block body %}
+<section class="page-intro analytics-intro">
+  <div><h1>Сравнение и загрузка</h1><p class="muted">Управленческий отчёт · рабочий день 04:00–04:00</p></div>
+  {% if report %}<a class="btn btn-primary" href="{% url 'analytics_management_export' %}?date_from={{ filter_from }}&amp;date_to={{ filter_to }}&amp;service={{ filter_service|urlencode }}&amp;group={{ filter_group }}">Скачать CSV</a>{% endif %}
+</section>
+<nav class="analytics-tabs" aria-label="Виды аналитики"><a href="{% url 'analytics' %}">Оперативный отчёт</a><a href="{% url 'analytics_monthly' %}">Помесячный отчёт</a><a href="{% url 'analytics_management' %}" aria-current="page">Сравнение и загрузка</a><a href="{% url 'analytics_forecast' %}">Прогноз</a></nav>
+<section class="panel analytics-filter">
+  <form method="get" class="analytics-form analytics-management-form">
+    <label>Начало периода<input type="date" name="date_from" required value="{{ filter_from }}" max="{{ today|date:'Y-m-d' }}"></label>
+    <label>Конец периода<input type="date" name="date_to" required value="{{ filter_to }}" max="{{ today|date:'Y-m-d' }}"></label>
+    <label>Услуга<select name="service"><option value="">Все услуги</option>{% for key,name in service_choices %}<option value="{{ key }}"{% if key == filter_service %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label>Группировка<select name="group">{% for key,name in group_choices %}<option value="{{ key }}" {% if key == filter_group %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <button class="btn btn-primary">Показать</button>
+  </form>
+  <div class="analytics-presets"><a class="btn btn-light btn-sm" href="?preset=7&amp;service={{ filter_service|urlencode }}&amp;group=day">7 дней</a><a class="btn btn-light btn-sm" href="?preset=30&amp;service={{ filter_service|urlencode }}&amp;group=day">30 дней</a><a class="btn btn-light btn-sm" href="?preset=90&amp;service={{ filter_service|urlencode }}&amp;group=week">90 дней</a><a class="btn btn-light btn-sm" href="?preset=month&amp;service={{ filter_service|urlencode }}&amp;group=day">Этот месяц</a></div>
+  {% if error %}<p role="alert" class="alert alert-error">{{ error }}</p>{% endif %}
+</section>
+{% if report %}
+{% if report.archive_overlap %}<p class="analytics-warning">Архив содержит записи за месяцы текущего или предыдущего периода. Дневные сравнения могут быть неполными. <a href="{% url 'analytics_monthly' %}?month_from={{ report.previous.start|date:'Y-m' }}&amp;month_to={{ report.period.end|date:'Y-m' }}&amp;service={{ filter_service|urlencode }}">Помесячные итоги с архивом</a>.</p>{% endif %}
+{% if report.current_partial %}<p class="analytics-warning">Текущий рабочий день ещё не завершён: факт на момент отчёта, план на весь день. При сравнении учитывайте это.</p>{% endif %}
+<div class="mgmt-periods">
+  <div><small>Выбранный период</small><strong>{{ report.period.start|date:'d.m.Y' }} — {{ report.period.end|date:'d.m.Y' }}</strong><span>{{ report.period.days }} дн.</span></div>
+  <div><small>Предыдущий равный период</small><strong>{{ report.previous.start|date:'d.m.Y' }} — {{ report.previous.end|date:'d.m.Y' }}</strong><span>{{ report.previous.days }} дн.</span></div>
+</div>
+<section class="panel">
+  <div class="panel-heading analytics-heading"><div><h2>Сравнение периодов</h2><p class="muted">Изменение указано относительно предыдущего равного периода.</p></div></div>
+  <div class="mgmt-comparison-grid">
+    {% for row in report.comparison %}<article class="mgmt-kpi">
+      <span>{{ row.label }}</span><strong>{% if row.current is not None %}{{ row.current }}{% else %}—{% endif %}{% if row.unit == 'pp' and row.current is not None %}%{% endif %}</strong>
+      <small>Прежде: {% if row.previous is not None %}{{ row.previous }}{% else %}—{% endif %}{% if row.unit == 'pp' and row.previous is not None %}%{% endif %}</small>
+      <span class="mgmt-delta">{% if row.delta is not None %}{% if row.delta > 0 %}+{% endif %}{{ row.delta }}{% if row.unit == 'pp' %} п.п.{% endif %}{% else %}—{% endif %}{% if row.relative is not None %} · {% if row.relative > 0 %}+{% endif %}{{ row.relative }}%{% endif %}</span>
+    </article>{% endfor %}
+  </div>
+  <p class="muted analytics-note">Брони — по рабочей дате визита, визиты и гости — по завершённым записям. Неявки входят в отмены, а не суммируются с ними. Если прежнее значение равно нулю, процентное изменение не определено.</p>
+</section>
+<section class="panel">
+  <div class="panel-heading analytics-heading"><div><h2>Динамика</h2><p class="muted">{{ report.group_label }} · выбранный период</p></div></div>
+  <div id="mgmt-chart-controls" class="mgmt-switch" hidden aria-label="Показатели графика">
+    <button type="button" class="btn btn-light btn-sm" data-series="visits" aria-pressed="true">Брони и визиты</button>
+    <button type="button" class="btn btn-light btn-sm" data-series="cancellations" aria-pressed="false">Отмены и неявки</button>
+    <button type="button" class="btn btn-light btn-sm" data-series="guests" aria-pressed="false">Гости</button>
+  </div>
+  <div id="mgmt-chart-legend" class="chart-legend"><span><i class="legend-bookings"></i> Бронирования</span><span><i class="legend-completed"></i> Завершённые визиты</span></div>
+  <div class="analytics-chart-scroll" tabindex="0" role="region" aria-label="График выбранного показателя">
+    <div id="mgmt-chart" class="analytics-chart mgmt-chart">
+      {% for row in report.chart %}<div class="chart-column" title="{{ row.label }}: брони {{ row.bookings }}, визиты {{ row.completed }}"><div class="chart-bars"><div class="chart-bar-track"><div class="chart-bar legend-bookings" style="height:{{ row.bookings_bar }}%"><span>{{ row.bookings }}</span></div></div><div class="chart-bar-track"><div class="chart-bar legend-completed" style="height:{{ row.completed_bar }}%"><span>{{ row.completed }}</span></div></div></div><span class="chart-label">{{ row.label }}</span></div>{% endfor %}
+    </div>
+  </div>
+  {{ report.chart|json_script:"mgmt-chart-data" }}
+  <details class="analytics-details"><summary>Подробные значения</summary><div class="analytics-table-scroll" tabindex="0"><table class="analytics-table">
+    <thead><tr><th>Период</th><th>Брони</th><th>Визиты</th><th>Гости</th><th>Отмены</th><th>Неявки</th><th>Неизв. отмены</th><th>План, ч</th><th>Ёмкость, ч</th><th>План, %</th><th>По отметкам, ч</th></tr></thead>
+    <tbody>{% for row in report.trend %}<tr><th scope="row">{{ row.start|date:'d.m.Y' }}{% if row.start != row.end %} – {{ row.end|date:'d.m.Y' }}{% endif %}</th><td>{{ row.bookings }}</td><td>{{ row.completed }}</td><td>{{ row.guests }}</td><td>{{ row.cancelled }}</td><td>{{ row.no_show }}</td><td>{{ row.unknown_cancel }}</td><td>{{ row.planned }}</td><td>{{ row.capacity }}</td><td>{{ row.rate|default_if_none:"—" }}</td><td>{{ row.actual|default_if_none:"—" }}</td></tr>{% endfor %}</tbody>
+  </table></div></details>
+</section>
+<div class="analytics-columns">
+  <section class="panel"><div class="panel-heading"><h2>Отмены по виду</h2></div>
+    <dl class="analytics-dl"><div><dt>Гость отменил по ссылке</dt><dd>{{ report.current.guest_cancel }}</dd></div><div><dt>Сотрудник отменил</dt><dd>{{ report.current.staff_cancel }}</dd></div><div><dt>Отмеченная неявка</dt><dd>{{ report.current.no_show }}</dd></div><div><dt>Вид неизвестен</dt><dd>{{ report.current.unknown_cancel }}</dd></div><div><dt>Всего отмен</dt><dd>{{ report.current.cancelled }}</dd></div></dl>
+    <p class="muted analytics-note">Неявка фиксируется сотрудником, а не предполагается по просрочке. Исторические и неклассифицированные отмены относятся к неизвестным.</p>
+  </section>
+  <section class="panel"><div class="panel-heading"><h2>Сравнение услуг</h2></div><div class="analytics-table-scroll" tabindex="0"><table class="analytics-table"><thead><tr><th>Услуга</th><th>Брони сейчас / прежде</th><th>Визиты сейчас / прежде</th><th>Неявки сейчас / прежде</th></tr></thead><tbody>
+  {% for row in report.services %}<tr><th scope="row">{{ row.name }}</th><td>{{ row.current.bookings }} / {{ row.previous.bookings }}</td><td>{{ row.current.completed }} / {{ row.previous.completed }}</td><td>{{ row.current.no_show }} / {{ row.previous.no_show }}</td></tr>{% endfor %}</tbody></table></div></section>
+</div>
+<section class="panel" id="mgmt-resources">
+  <div class="panel-heading analytics-heading"><div><h2>Загрузка столов и зон</h2><p class="muted">Ресурсо-часы · текущая схема и график на выбранные даты</p></div></div>
+  <div class="occupancy-summary"><div><span>Плановая загрузка</span><strong>{{ report.occupancy.planned_rate|default_if_none:"—" }}{% if report.occupancy.planned_rate is not None %}%{% endif %}</strong><p>{{ report.occupancy.planned_hours }} из {{ report.occupancy.capacity_hours }} ресурсо-ч</p></div><div><span>Фактические отметки</span><strong>{{ report.occupancy.actual_hours|default_if_none:"—" }} <small>ч</small></strong><p>{% if report.occupancy.tracking_start %}Учёт с {{ report.occupancy.tracking_start|date:'d.m.Y H:i' }}{% else %}Нет даты начала учёта{% endif %}</p></div></div>
+  {% if report.occupancy.actual_partial %}<p class="analytics-warning">По фактическим отметкам доступна только часть периода или данных нет.</p>{% endif %}
+  {% if report.occupancy.open_count %}<p class="analytics-warning">Незакрытые интервалы: {{ report.occupancy.open_count }}. Ограничены концом рабочей даты или текущим временем.</p>{% endif %}
+  <div class="analytics-table-scroll mgmt-table-top" tabindex="0"><table class="analytics-table"><thead><tr><th>Тип (по текущей схеме)</th><th>Активных</th><th>Ёмкость, ч</th><th>План, ч</th><th>План, %</th><th>По отметкам, ч</th></tr></thead><tbody>
+    {% for row in report.occupancy.resource_groups %}<tr><th scope="row">{{ row.name }}</th><td>{{ row.resources }}</td><td>{{ row.capacity }}</td><td>{{ row.planned }}</td><td>{{ row.rate|default_if_none:"—" }}</td><td>{{ row.actual|default_if_none:"—" }}</td></tr>{% empty %}<tr><td colspan="6">Нет ресурсов</td></tr>{% endfor %}
+  </tbody></table></div>
+  <details class="analytics-details" open><summary>По каждому ресурсу · по доле плановой загрузки</summary><div class="analytics-table-scroll" tabindex="0"><table class="analytics-table"><thead><tr><th>Ресурс</th><th>Тип</th><th>Ёмкость, ч</th><th>План, ч</th><th>План, %</th><th>По отметкам, ч</th></tr></thead><tbody>
+    {% for row in report.tables %}<tr><th scope="row">{{ row.name }}{% if not row.active %} <small class="muted">(вне текущей схемы)</small>{% endif %}</th><td>{% if row.kind == "table" %}Стол{% elif row.kind == "zone" %}Зона{% else %}Неизвестен{% endif %}</td><td>{{ row.capacity|default_if_none:"—" }}</td><td>{{ row.planned|default_if_none:"—" }}</td><td>{% if row.rate is not None %}<div class="mgmt-resource-rate"><span class="mgmt-rate-track"><i style="width:{{ row.rate|stringformat:'f' }}%"></i></span><b>{{ row.rate }}%</b></div>{% else %}—{% endif %}</td><td>{{ row.actual|default_if_none:"—" }}</td></tr>{% empty %}<tr><td colspan="6">Нет ресурсов</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  <p class="muted analytics-note">Ёмкость строится по актуальной схеме и исключениям графика, даже для прошлых дат. При фильтре услуги ёмкость остаётся общей. Пересечения ресурса объединяются. Факт по отметкам не делится на плановую ёмкость: старые/закрытые ресурсы и часы вне графика могут входить в факт.</p>
+</section>
+<section class="panel" id="mgmt-staff">
+  <div class="panel-heading analytics-heading"><div><h2>Нагрузка персонала по времени</h2><p class="muted">Все сотрудники и услуги · человеко-часы, а не производительность</p></div><a class="work-text-link" href="{% url 'staff_time_report' %}">Учёт времени →</a></div>
+  <div class="mgmt-staff-kpis"><article class="mgmt-kpi"><span>По графику</span><strong>{{ report.staffing.planned }} ч</strong></article><article class="mgmt-kpi"><span>Закрытые смены</span><strong>{{ report.staffing.closed }} ч</strong></article><article class="mgmt-kpi"><span>Незакрытые отдельно</span><strong>{{ report.staffing.open }} ч</strong><small>Сотрудников с открытым интервалом: {{ report.staffing.open_employees }}</small></article></div>
+  <div class="analytics-table-scroll" tabindex="0"><table class="analytics-table"><thead><tr><th>Час рабочего дня</th><th>План, чел.-ч</th><th>Закрытые, чел.-ч</th><th>Открытые отдельно, чел.-ч</th></tr></thead><tbody>{% for row in report.staffing.hourly %}<tr><th scope="row">{{ row.label }}</th><td>{{ row.planned }}</td><td>{{ row.closed }}</td><td>{{ row.open }}</td></tr>{% endfor %}</tbody></table></div>
+  <details class="analytics-details"><summary>По рабочим датам</summary><div class="analytics-table-scroll" tabindex="0"><table class="analytics-table"><thead><tr><th>Дата</th><th>План</th><th>Закрытые</th><th>Открытые</th></tr></thead><tbody>{% for row in report.staffing.daily %}<tr><th scope="row">{{ row.date|date:'d.m.Y' }}</th><td>{{ row.planned }}</td><td>{{ row.closed }}</td><td>{{ row.open }}</td></tr>{% endfor %}</tbody></table></div></details>
+  <p class="muted analytics-note">Сумма по часам за весь период. Открытые интервалы обрезаются текущим временем, закрытые и открытые пересечения не удваиваются. Фильтр услуги на персонал не распространяется. Это не расчёт зарплаты; отсутствие записей не подтверждает отсутствие работы.</p>
+</section>
+<script src="{% static 'staff/analytics-management.js' %}?v=41" defer></script>
+{% endif %}
+{% endblock %}

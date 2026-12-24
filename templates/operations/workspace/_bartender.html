@@ -1,0 +1,34 @@
+<section class="work-panel"><div class="work-section-head"><h2>Очередь приготовления</h2><a class="btn btn-primary" href="{% url 'order_queue' %}">Приготовление</a><a class="btn btn-light" href="{% url 'active_orders' %}">Вести заказы</a></div></section>
+<div class="work-kpi-grid bar-kpi-grid">
+  <a class="work-kpi {% if menu_status == 'stopped' %}work-kpi-attention{% endif %}" href="{% url 'workspace' %}?menu_status=stopped"><span>Стоп-лист</span><strong>{{ menu_counts.stopped }}</strong><small>Нет в наличии</small></a>
+  <a class="work-kpi {% if menu_status == 'available' %}work-kpi-attention{% endif %}" href="{% url 'workspace' %}?menu_status=available"><span>В наличии</span><strong>{{ menu_counts.available }}</strong><small>Блюда в меню</small></a>
+  <a class="work-kpi {% if menu_status == 'low' %}work-kpi-attention{% endif %}" href="{% url 'workspace' %}?menu_status=low"><span>Малый остаток</span><strong>{{ menu_counts.low }}</strong><small>Проверить пополнение</small></a>
+  <a class="work-kpi {% if menu_status == 'all' %}work-kpi-attention{% endif %}" href="{% url 'workspace' %}?menu_status=all"><span>Всё опубликованное меню</span><strong>{{ menu_counts.total }}</strong><small>Поиск по всем позициям</small></a>
+</div>
+<section class="work-panel">
+  <div class="work-section-head"><h2>Управление стоп-листом</h2><a class="work-text-link" href="{% url 'staff_menu' %}">Полное меню →</a></div>
+  <form method="get" action="{% url 'workspace' %}" class="work-menu-filter">
+    <label class="work-filter-search"><span>Поиск блюда</span><input type="search" name="q" value="{{ menu_q }}" maxlength="120" placeholder="Например, кофе"></label>
+    <label><span>Состояние</span><select name="menu_status" aria-label="Состояние"><option value="all" {% if menu_status == 'all' %}selected{% endif %}>Все</option><option value="stopped" {% if menu_status == 'stopped' %}selected{% endif %}>В стоп-листе</option><option value="available" {% if menu_status == 'available' %}selected{% endif %}>В наличии</option><option value="low"{% if menu_status == 'low' %} selected{% endif %}>Малый остаток</option><option value="empty"{% if menu_status == 'empty' %} selected{% endif %}>Нулевой остаток</option></select></label>
+    <label><span>Категория</span><select name="section"><option value="">Все категории</option>{% for section in menu_sections %}<option value="{{ section.pk }}" {% if section.pk == menu_section %}selected{% endif %}>{{ section.group.title }} / {{ section.title }}</option>{% endfor %}</select></label>
+    <button class="btn btn-primary" type="submit">Найти</button>
+  </form>
+  {% if page.object_list %}{% include "operations/_menu_bulk.html" with bulk_return=menu_return %}{% endif %}
+  <p class="work-section-subtitle">Найдено: {{ page.paginator.count }}</p>
+  <div class="work-menu-items">
+    {% for item in page %}
+    <article class="work-menu-item {% if item.effective_stopped %}in-stop{% endif %}" data-menu-id="{{ item.pk }}">
+      <div class="work-menu-info">{% if can_stop %}<label class="menu-select-item"><input type="checkbox" form="menu-bulk" name="selection" value="{{ item.pk }}|{{ item.updated_at.isoformat }}" aria-label="Выбрать {{ item.name }}"><strong>{{ item.name }}</strong></label>{% else %}<strong>{{ item.name }}</strong>{% endif %}<small>{{ item.section.group.title }} · {{ item.section.title }}{% if item.weight %} · {{ item.weight }}{% endif %}</small>{% if item.price is not None %}<span>{{ item.price|floatformat:2 }} ₽</span>{% endif %}{% include "operations/_menu_stock_state.html" %}</div>
+      <div class="work-menu-operation">
+        <span class="work-menu-state">{% if item.stock_quantity == 0 %}Нет порций{% elif item.is_stopped %}Стоп-лист{% else %}В наличии{% endif %}</span>
+        {% if stock_access %}<a class="btn btn-light" href="{% url 'staff_menu_stock' item.pk %}">Остаток</a>{% endif %}
+        {% if can_stop and not item.is_stopped or can_stop and item.stock_quantity != 0 %}<form method="post" action="{% url 'staff_menu_stop' item.pk %}">
+          {% csrf_token %}<input type="hidden" name="version" value="{{ item.updated_at.isoformat }}"><input type="hidden" name="return_to" value="{{ menu_return }}">
+          <button class="btn {% if item.is_stopped %}btn-primary{% else %}btn-light{% endif %}" name="state" value="{% if item.is_stopped %}resume{% else %}stop{% endif %}">{% if item.is_stopped %}Вернуть в меню{% else %}В стоп-лист{% endif %}</button>
+        </form>{% endif %}
+      </div>
+    </article>
+    {% empty %}<p class="work-empty">Нет позиций по выбранным условиям.</p>{% endfor %}
+  </div>
+  {% include 'operations/_pagination.html' %}
+</section>

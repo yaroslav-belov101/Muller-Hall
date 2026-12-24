@@ -1,0 +1,99 @@
+{% extends 'operations/base.html' %}
+{% load static %}
+{% block title %}Аналитика · Muller Hall{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/analytics.css' %}?v=41">{% endblock %}
+{% block body %}
+<section class="page-intro analytics-intro">
+  <div><h1>Аналитика</h1><p class="muted">Бронирования, посещения, загрузка и работа персонала.</p></div>
+  {% if report %}<a class="btn btn-primary" href="{% url 'analytics_export' %}?date_from={{ filter_from }}&date_to={{ filter_to }}&service={{ filter_service|urlencode }}">Скачать CSV</a>{% endif %}
+</section>
+<nav class="analytics-tabs" aria-label="Виды аналитики">
+  <a href="{% url 'analytics' %}" aria-current="page">Оперативный отчёт</a>
+  <a href="{% url 'analytics_monthly' %}">Помесячный отчёт</a>
+  <a href="{% url 'analytics_management' %}">Сравнение и загрузка</a>
+<a href="{% url 'analytics_forecast' %}">Прогноз</a><a href="/staff/analytics/service/">Сервис и оплаты</a></nav>
+<section class="panel analytics-filter">
+  <form method="get" class="analytics-form">
+    <label>Начало периода<input type="date" name="date_from" required value="{{ filter_from }}" max="{{ today|date:'Y-m-d' }}"></label>
+    <label>Конец периода<input type="date" name="date_to" required value="{{ filter_to }}" max="{{ today|date:'Y-m-d' }}"></label>
+    <label>Услуга<select name="service"><option value="">Все услуги</option>{% for key,name in service_choices %}<option value="{{ key }}"{% if key == filter_service %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <button class="btn btn-primary" type="submit">Показать</button>
+  </form>
+  <div class="analytics-presets" aria-label="Быстрые периоды">
+    <a class="btn btn-light btn-sm" href="?preset=7&service={{ filter_service|urlencode }}">7 дней</a><a class="btn btn-light btn-sm" href="?preset=30&service={{ filter_service|urlencode }}">30 дней</a><a class="btn btn-light btn-sm" href="?preset=90&service={{ filter_service|urlencode }}">90 дней</a><a class="btn btn-light btn-sm" href="?preset=month&service={{ filter_service|urlencode }}">Этот месяц</a>
+    {% if report %}<span class="muted analytics-period">{{ report.period.start|date:"d.m.Y" }} — {{ report.period.end|date:"d.m.Y" }} · {{ report.period.days }} дн.</span>{% endif %}
+  </div>
+  {% if error %}<p role="alert" class="alert alert-error">{{ error }}</p>{% endif %}
+</section>
+{% if report %}
+{% if report.archive_overlap %}<p class="analytics-warning">Архив содержит записи за месяцы выбранного или предыдущего периода. Дневная детализация, загрузка и CRM могут быть неполными. <a href="{% url 'analytics_monthly' %}?month_from={{ report.period.start|date:'Y-m' }}&month_to={{ report.period.end|date:'Y-m' }}&service={{ filter_service|urlencode }}">Открыть помесячные итоги</a>.</p>{% else %}<p class="muted analytics-note analytics-scope">Оперативный отчёт только по сохранённым данным; для истории после очистки используйте помесячный отчёт.</p>{% endif %}
+<div class="analytics-kpis">
+  <article class="analytics-kpi"><span>Бронирования</span><strong>{{ report.counts.bookings }}</strong><small>По дате посещения, без гостей без брони</small></article>
+  <article class="analytics-kpi"><span>Завершённые визиты</span><strong>{{ report.counts.completed }}</strong><small>{% if report.completed_delta > 0 %}+{% endif %}{{ report.completed_delta }} к предыдущему равному периоду ({{ report.previous_completed }} виз.)</small></article>
+  <article class="analytics-kpi"><span>Гостей</span><strong>{{ report.counts.guests }}</strong><small>По числу гостей в завершённых записях</small></article>
+  <article class="analytics-kpi"><span>Отмены</span><strong>{{ report.counts.cancelled }}</strong><small>{% if report.cancel_rate is not None %}{{ report.cancel_rate|floatformat:1 }}% бронирований{% else %}Нет бронирований{% endif %}</small></article>
+  <article class="analytics-kpi"><span>Плановая загрузка</span><strong>{% if report.planned_rate is not None %}{{ report.planned_rate|floatformat:1 }}%{% else %}—{% endif %}</strong><small>{{ report.planned_hours|floatformat:2 }} из {{ report.capacity_hours|floatformat:2 }} ресурсо-ч</small></article>
+  <article class="analytics-kpi"><span>Повторные гости CRM</span><strong>{% if report.repeat_rate is not None %}{{ report.repeat_rate|floatformat:1 }}%{% else %}—{% endif %}</strong><small>{{ report.counts.repeat_customers }} из {{ report.counts.unique_customers }} карточек</small></article>
+</div>
+<section class="panel">
+  <div class="panel-heading analytics-heading"><div><h2>Динамика посещений</h2><p class="muted">{{ report.chart_group }} · предыдущий период: {{ report.previous.start|date:"d.m.Y" }} — {{ report.previous.end|date:"d.m.Y" }}</p></div><div class="chart-legend"><span><i class="legend-bookings"></i> Бронирования</span><span><i class="legend-completed"></i> Завершённые визиты</span></div></div>
+  {% if report.counts.bookings or report.counts.completed %}
+  <div class="analytics-chart-scroll" tabindex="0" aria-label="Диаграмма бронирований и завершённых визитов">
+    <div class="analytics-chart">
+    {% for row in report.chart %}<div class="chart-column" title="{{ row.label }}: бронирования {{ row.bookings }}, завершённые {{ row.completed }}">
+      <div class="chart-bars"><div class="chart-bar-track"><div class="chart-bar legend-bookings" style="height:{{ row.bookings_bar }}%"><span>{{ row.bookings }}</span></div></div><div class="chart-bar-track"><div class="chart-bar legend-completed" style="height:{{ row.completed_bar }}%"><span>{{ row.completed }}</span></div></div></div>
+      <span class="chart-label">{{ row.label }}</span>
+    </div>{% endfor %}
+    </div>
+  </div>
+  {% else %}<p class="analytics-empty">За этот период нет бронирований и завершённых посещений.</p>{% endif %}
+  <details class="analytics-details"><summary>Подробные данные по дням</summary>
+    <div class="analytics-table-scroll"><table class="analytics-table"><thead><tr><th>Дата</th><th>Брони</th><th>Визиты</th><th>Гости</th><th>Отмены</th><th>Без брони</th><th>План, ч</th><th>По отметкам, ч</th></tr></thead><tbody>
+    {% for row in report.days %}<tr><td>{{ row.date|date:"d.m.Y" }}</td><td>{{ row.bookings }}</td><td>{{ row.completed }}</td><td>{{ row.guests }}</td><td>{{ row.cancelled }}</td><td>{{ row.walkins }}</td><td>{{ row.planned|floatformat:2 }}</td><td>{% if row.actual is not None %}{{ row.actual|floatformat:2 }}{% else %}—{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </details>
+</section>
+<div class="analytics-columns">
+  <section class="panel"><div class="panel-heading"><h2>Статусы бронирований</h2></div>
+    {% for row in report.statuses %}<div class="status-stat"><span>{{ row.name }}</span><div class="status-track"><div style="width:{{ row.bar }}%"></div></div><b>{{ row.count }}</b></div>{% endfor %}
+    <p class="muted analytics-note">Текущий статус каждой записи на момент отчёта.</p>
+  </section>
+  <section class="panel"><div class="panel-heading"><h2>Поступившие заявки</h2></div>
+    <dl class="analytics-dl"><div><dt>Создано за период</dt><dd>{{ report.counts.incoming }}</dd></div><div><dt>С согласием на сайте</dt><dd>{{ report.counts.online }}</dd></div><div><dt>Без даты посещения</dt><dd>{{ report.counts.undated }}</dd></div><div><dt>Медиана до первого действия</dt><dd>{% if report.response_median is not None %}{{ report.response_median|floatformat:1 }} мин{% else %}—{% endif %}</dd></div></dl>
+    <p class="muted analytics-note">Есть действие сотрудника по {{ report.counts.responded }} из {{ report.counts.online }} заявок сайта. Это время по журналу, не подтверждение связи с гостем.</p>
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-heading"><h2>Посещения по услугам</h2><span class="muted">Без брони: {{ report.counts.walkins }} завершённых</span></div>
+  <div class="analytics-table-scroll"><table class="analytics-table"><thead><tr><th>Услуга</th><th>Брони</th><th>Завершено</th><th>Гостей</th><th>Отменено</th></tr></thead><tbody>{% for row in report.services %}
+  <tr><td>{{ row.name }}</td><td>{{ row.bookings }}</td><td>{{ row.completed }}</td><td>{{ row.guests }}</td><td>{{ row.cancelled }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="panel" id="occupancy">
+  <div class="panel-heading analytics-heading"><div><h2>Загрузка зала</h2><p class="muted">{{ report.resource_count }} активных ресурсов · столы и зоны</p></div></div>
+  <div class="occupancy-summary"><div><span>По расписанию</span><strong>{{ report.planned_hours|floatformat:2 }} <small>ч</small></strong><p>Из {{ report.capacity_hours|floatformat:2 }} ч по текущей схеме и исключениям графика.</p></div><div><span>По отметкам сотрудников</span><strong>{% if report.actual_hours is not None %}{{ report.actual_hours|floatformat:2 }} <small>ч</small>{% else %}—{% endif %}</strong><p>{% if report.tracking_start %}Учёт с {{ report.tracking_start|date:"d.m.Y H:i" }}.{% else %}Учёт ещё не начат.{% endif %}</p></div></div>
+  {% if report.actual_partial %}<p class="analytics-warning">Фактические данные доступны только с запуска учёта v24. Для ранних дат они отсутствуют.</p>{% endif %}
+  {% if report.open_count %}<p class="analytics-warning">Незакрытых интервалов: {{ report.open_count }}. Их длительность ограничена текущим временем или концом смены (04:00); возможна неполная точность.</p>{% endif %}
+  <p class="muted analytics-note">План учитывает неотменённые записи по расписанию, в том числе без брони; пересечения одного ресурса не суммируются. При фильтре услуги доступная ёмкость остаётся общей. По отметкам — время между посадкой и освобождением, не автоматический датчик.</p>
+  <h3>План по дням недели и часам</h3>
+  <div class="analytics-table-scroll"><table class="analytics-heat"><thead><tr><th>День</th>{% for h in report.heat_hours %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
+  {% for row in report.heatmap %}<tr><th>{{ row.name }}</th>{% for cell in row.cells %}<td class="heat-{{ cell.level }}{% if cell.value is None %} heat-closed{% endif %}">{% if cell.value is not None %}{{ cell.value|floatformat:0 }}%{% else %}—{% endif %}</td>{% endfor %}</tr>{% endfor %}
+  </tbody></table></div>
+  <p class="muted analytics-note">00–01 — продолжение предыдущего вечера. «—» — нет рабочих часов или активных ресурсов.</p>
+  <details class="analytics-details"><summary>По столам и зонам</summary><div class="analytics-table-scroll"><table class="analytics-table"><thead><tr><th>Ресурс</th><th>План, ч</th><th>План, %</th><th>По отметкам, ч</th></tr></thead><tbody>
+  {% for row in report.tables %}<tr><td>{{ row.name }}{% if not row.active %} <small class="muted">(вне текущей схемы)</small>{% endif %}</td><td>{% if row.planned is not None %}{{ row.planned|floatformat:2 }}{% else %}—{% endif %}</td><td>{% if row.rate is not None %}{{ row.rate|floatformat:1 }}%{% else %}—{% endif %}</td><td>{% if row.actual is not None %}{{ row.actual|floatformat:2 }}{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="4">Нет ресурсов для отчёта.</td></tr>{% endfor %}
+  </tbody></table></div></details>
+  <p class="muted analytics-note">Качество плана: без активного ресурса — {{ report.quality.unassigned }}, без времени — {{ report.quality.missing_time }}, длительность по умолчанию 120 мин — {{ report.quality.default_duration }}, вне графика — {{ report.quality.outside }}, с закрытым ресурсом — {{ report.quality.closed_resource }}. План не включает закрытые ресурсы; фактическая занятость сохраняется по отметкам.</p>
+</section>
+<section class="panel"><div class="panel-heading"><h2>Повторные посещения</h2></div>
+  <div class="occupancy-summary"><div><span>CRM-карточки за период</span><strong>{{ report.counts.unique_customers }}</strong><p>{{ report.counts.linked_visits }} завершённых визитов с карточкой</p></div><div><span>Повторные карточки</span><strong>{{ report.counts.repeat_customers }}</strong><p>Два или более завершённых посещений по всем услугам до конца периода.</p></div></div>
+  <p class="muted analytics-note">Карточки объединяются по номеру телефона, не по отдельным людям. Без номера и без брони в повторность не входят.</p>
+</section>
+<section class="panel">
+  <div class="panel-heading"><h2>Работа сотрудников</h2></div>
+  <div class="analytics-table-scroll"><table class="analytics-table"><thead><tr><th>Сотрудник</th><th>Назначено</th><th>Завершено</th><th>Отменено</th><th>Действий</th></tr></thead><tbody>
+  {% for row in report.staff %}<tr><td>{{ row.name }}{% if row.login and row.login != row.name %}<small class="analytics-login">{{ row.login }}</small>{% endif %}</td><td>{{ row.bookings }}</td><td>{{ row.completed }}</td><td>{{ row.cancelled }}</td><td>{{ row.actions }}</td></tr>{% empty %}<tr><td colspan="5">Нет данных за период.</td></tr>{% endfor %}
+  </tbody></table></div><p class="muted analytics-note">Назначения — текущие ответственные по бронированиям с датой визита в периоде. Действия — записи журнала за период, включая обслуживание гостей без брони; это не оценка качества работы.</p>
+</section>
+<p class="muted analytics-note">Отчёт по сохранённым заявкам и журналу. День заведения начинается в 04:00. Выручка, продажи и кассовые операции в проекте пока не учитываются.</p>
+{% endif %}
+{% endblock %}

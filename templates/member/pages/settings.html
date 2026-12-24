@@ -1,0 +1,28 @@
+<section><article><h3>Оформление и меню</h3><form method="post">{% include 'member/token.html' %}
+<label>Тема<select name="theme"><option value="auto">Как на устройстве</option><option value="light" {% if prefs.theme == 'light' %}selected{% endif %}>Светлая</option><option value="dark" {% if prefs.theme == 'dark' %}selected{% endif %}>Тёмная</option></select></label>
+<label><input name="large" type="checkbox" {% if prefs.large %}checked{% endif %}> Крупный текст</label>
+<label><input name="reduced" type="checkbox" {% if prefs.reduced %}checked{% endif %}> Меньше анимации</label>
+<label>Что исключать в меню по умолчанию<input name="avoid" maxlength="180" value="{{ prefs.avoid }}" placeholder="Молоко, орехи"></label><p>Фильтр ищет слова в описании и аллергенах. При аллергии уточните состав у сотрудника.</p>
+<button name="action" value="preferences">Сохранить настройки</button></form></article>
+<article><a href="/my/export/">Скачать данные профиля и визитов (JSON)</a></article>
+<article><h3>Устройства и история входов</h3>
+{% for device in devices %}<div class="row"><p>{{ device.label }} · {{ device.created|date:"d.m.Y H:i" }}</p>
+{% if device.pk == request.session.guest_device %}Это устройство{% elif device.revoked or device.generation != m.generation or device.expires <= now %}Завершён{% else %}
+<form method="post">{% include "member/token.html" %}<input type="hidden" name="device" value="{{ device.pk }}"><button class="sub" name="action" value="revoke">Завершить сеанс</button></form>{% endif %}</div>
+{% empty %}<p>Список начнёт заполняться после следующего входа.</p>{% endfor %}</article>
+<article><h3>Вход и уведомления</h3>
+{% if push_key %}<form id="push" method="post" data-key="{{ push_key }}">{% csrf_token %}
+<input type="hidden" name="subscription"><input type="hidden" name="action" value="{% if m.subscription %}unpush{% else %}push{% endif %}">
+<button class="sub">{% if m.subscription %}Отключить push{% else %}Включить push{% endif %}</button></form>{% endif %}
+<button hidden id="install">Установить приложение</button>
+<details id="credentials"><summary>Вход по паролю · {% if m.password_hash %}включён{% else %}настроить{% endif %}</summary>
+<p>После входа по коду у вас есть 10 минут на изменение пароля. Другие сеансы завершатся.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="username" autocomplete="username" value="{{ m.identity }}">
+<label>Новый пароль, от 10 символов<input name="new_password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+<label>Повторите пароль<input name="repeat_password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
+<button name="action" value="set_password">Сохранить пароль</button>
+{% if m.password_hash %}<button class="sub" formnovalidate name="action" value="disable_password">Отключить пароль</button>{% endif %}</form></details>
+<form method="post">{% csrf_token %}<button class="sub" name="action" value="logout">Выйти</button> <button class="sub" name="action" value="all">Выйти везде</button></form>
+</article>
+<article class="danger"><details><summary>Удалить профиль</summary><form method="post">{% csrf_token %}<label><input type="checkbox" name="confirm" value="yes" required> Удалить кабинет, сертификаты, подарки{% if club.rules.points_enabled or club.balance %}, баллы{% endif %} и отзывы. Брони сохранятся, заранее сохраните ссылки на них.</label><button name="action" value="delete">Удалить безвозвратно</button></form></details>
+</article></section>

@@ -1,0 +1,67 @@
+/* Muller Hall · Django admin, unified with the staff dashboard */
+:root,html[data-theme="light"],html[data-theme="dark"]{
+ color-scheme:dark;accent-color:#58a6ff;
+ --primary:#176854;--secondary:#101b2c;--accent:#93e2ce;--primary-fg:#fff;
+ --body-fg:#eaf2ff;--body-bg:#11171d;--body-quiet-color:#91a6c1;--body-medium-color:#b2c3d9;--body-loud-color:#fff;
+ --header-bg:#0b1727;--header-color:#edf4ff;--header-branding-color:#edf4ff;--header-link-color:#edf4ff;
+ --breadcrumbs-bg:#101f33;--breadcrumbs-fg:#c3d3e8;--breadcrumbs-link-fg:#93e2ce;
+ --link-fg:#93e2ce;--link-hover-color:#a6d2ff;--link-selected-fg:#9bcaff;
+ --hairline-color:#364850;--border-color:#2b405d;--darkened-bg:#161e24;--selected-bg:#17365a;--selected-row:#203438;
+ --button-bg:#176854;--button-hover-bg:#318bf0;--default-button-bg:#176854;--default-button-hover-bg:#318bf0;
+ --close-button-bg:#74343d;--close-button-hover-bg:#93414c;
+}
+html,body,#container,#content,#content-main,#content-related{background:#11171d!important;color:#eaf2ff!important}
+body{background:radial-gradient(ellipse at 70% 0%,#142844 0,transparent 42%),#11171d!important}
+#header{background:linear-gradient(100deg,#142126,#1a3135)!important;border-bottom:1px solid #364850;box-shadow:0 8px 24px #0004}
+#site-name a{color:#edf4ff!important;font-weight:800;letter-spacing:.02em}
+#user-tools,#user-tools a{color:#a9bfdc!important}
+#user-tools a:hover{color:#fff!important}
+#content{padding:24px clamp(16px,3vw,36px)!important}
+#content h1,#content h2,#content h3,#content h4{color:#edf4ff}
+#content-main .module,.module,.inline-group,.dashboard .module,#changelist,#changelist-filter,.submit-row,.object-tools a,
+.selector,.selector-available,.selector-chosen,.calendarbox,.clockbox{background:#1a262e!important;border:1px solid #364850!important;border-radius:12px!important;box-shadow:0 12px 30px #0003}
+.module caption,.module h2,.inline-group h2,#changelist-filter h2{background:#233a3e!important;color:#eaf2ff!important;border-bottom:1px solid #2a405d!important}
+#changelist table,#result_list,table{background:#161e24!important;color:#eaf2ff!important;border-color:#364850!important}
+#changelist table thead th{background:#203438!important;color:#a9bfdc!important;border-color:#364850!important}
+#changelist table tbody tr:nth-child(odd),.row1{background:#1a262e!important}
+#changelist table tbody tr:nth-child(even),.row2{background:#1d2c33!important}
+#changelist table tbody tr:hover{background:#26453f!important}
+td,th,fieldset,.form-row{border-color:#364850!important;color:#eaf2ff!important}
+.aligned label{color:#b8c9df!important}
+input,select,textarea,.vTextField,.vLargeTextField,.vXMLLargeTextField{background:#111c22!important;color:#edf4ff!important;border:1px solid #304966!important;border-radius:8px!important;padding:8px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid #8fddc8!important;outline-offset:1px}
+.help,.helptext,.quiet,.form-row p{color:#91a6c1!important}
+.button, input[type=submit],input[type=button],.submit-row input,.object-tools a,.addlink,.changelink,.deletelink{border-radius:8px!important}
+.button.default, input[type=submit].default,.submit-row input.default{background:#176854!important;color:#fff!important}
+.button:hover,input[type=submit]:hover{filter:brightness(1.15)}
+.breadcrumbs{background:#101f33!important;color:#c3d3e8!important;border-bottom:1px solid #364850}
+.breadcrumbs a{color:#93e2ce!important}
+#changelist-filter{padding:12px!important}
+#changelist-filter li.selected a{color:#93e2ce!important}
+.paginator,.paginator a{color:#a9bfdc!important}
+.messagelist li{border-radius:9px!important}
+#footer{color:#8198b6!important}
+#header .back-to-panel{display:inline-block;margin-left:18px;padding:8px 13px;border:1px solid #395574;border-radius:9px;color:#d9eaff!important;text-transform:none;font-weight:600}
+#header .back-to-panel:hover{background:#26453f}
+.theme-toggle{display:none!important}
+@media(max-width:767px){#content{padding:14px!important}#header{padding:12px!important}#site-name{font-size:16px}}
+
+:root,html[data-theme]{
+ --body-bg:#11171d;--header-bg:#17242a;--breadcrumbs-bg:#1e3036;
+ --primary:#186858;--secondary:#20363a;--accent:#f4c381;
+ --link-fg:#87dcc6;--link-hover-color:#f8cc94;--breadcrumbs-link-fg:#a1e2d3;
+ --default-button-bg:#176857;--default-button-hover-bg:#20594e;
+ --selected-row:#234338;--darkened-bg:#1b252c;accent-color:#72d3ba
+}
+#content .module{border-radius:12px}
+#content #changelist .results{overflow-x:auto}
+#content #changelist th{white-space:nowrap}
+#content :focus-visible{outline:2px solid #efc181;outline-offset:2px}
+
+#changelist .changelist-form-container,#changelist-form{min-width:0}
+#changelist #changelist-form .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#changelist .actions label,#changelist .actions select{max-width:100%;box-sizing:border-box}
+#changelist .actions label{white-space:normal}
+#changelist .changelist-form-container,#changelist-form,#changelist #changelist-form .actions{box-sizing:border-box;max-width:100%}
+#changelist #changelist-form .actions label{min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#changelist #changelist-form .actions select{min-width:0;width:min(17rem,100%);margin:0}

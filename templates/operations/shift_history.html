@@ -1,0 +1,20 @@
+{% extends 'operations/base.html' %}
+{% block title %}История смен · Müller Hall{% endblock %}
+{% block body %}
+<header class="work-page-head"><div><h1>История смен</h1><p class="muted">Завершённые смены{% if not manager %} вашей учётной записи{% endif %}.</p></div><a class="btn btn-light" href="{% url 'workspace' %}">Рабочее место</a></header>
+<section class="work-panel">
+  <form method="get" class="work-menu-filter">
+    {% if manager %}<label><span>Сотрудник</span><select name="employee"><option value="">Все сотрудники</option>{% for employee in employees %}<option value="{{ employee.pk }}" {% if employee.pk == employee_id %}selected{% endif %}>{{ employee.get_full_name|default:employee.username }}</option>{% endfor %}</select></label>{% endif %}
+    <label><span>Начало смены с</span><input type="date" name="date_from" value="{{ date_from }}"></label>
+    <label><span>Начало смены по</span><input type="date" name="date_to" value="{{ date_to }}"></label>
+    <button type="submit" class="btn btn-primary">Показать</button><a class="btn btn-light" href="{% url 'shift_history' %}">Сбросить</a>
+  </form>
+  {% if error %}<p class="alert alert-error">{{ error }}</p>{% else %}
+  <p class="work-section-subtitle">Найдено: {{ page.paginator.count }} · Длительность считаем по открытию и закрытию, не по часам оплачиваемой работы.</p>
+  <div class="work-history work-full-history">
+  {% for row in page %}<article class="work-history-row">{% if manager %}<strong>{{ row.employee.get_full_name|default:row.employee.username }}</strong>{% endif %}<span>Открыта {{ row.started_at|date:'d.m.Y H:i' }}</span><span>Закрыта {{ row.ended_at|date:'d.m.Y H:i' }}</span><span class="work-history-duration">{{ row.shift_duration }}</span></article>
+  {% empty %}<p class="work-empty">В выбранном диапазоне завершённых смен нет.</p>{% endfor %}
+  </div>{% include 'operations/_pagination.html' %}
+  {% endif %}
+</section>
+{% endblock %}

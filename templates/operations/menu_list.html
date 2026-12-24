@@ -1,0 +1,53 @@
+{% extends 'operations/menu_base.html' %}
+{% block title %}Меню и стоп-лист · Muller Hall{% endblock %}
+{% block body %}
+<section class="page-intro menu-admin-intro">
+  <div><h1>Меню и стоп-лист</h1><p class="muted">Управляйте ассортиментом и доступностью блюд на сайте.</p></div>
+  <div class="menu-admin-actions">
+    <a class="btn btn-light" href="{% url 'menu' %}" target="_blank" rel="noopener">Открыть меню ↗</a>
+    {% if can_report %}<a class="btn btn-light" href="{% url 'staff_menu_report' %}">Доступность и история</a>{% endif %}
+    {% if perms.operations.add_menuitem %}<a class="btn btn-primary" href="{% url 'staff_menu_add' 'item' %}{% if section_id %}?section={{ section_id }}{% endif %}">+ Добавить блюдо</a>{% endif %}
+  </div>
+</section>
+<nav class="menu-admin-tabs" aria-label="Управление меню"><a href="{% url 'staff_menu' %}" aria-current="page">Блюда</a><a href="{% url 'staff_menu_structure' %}">Разделы и категории</a></nav>
+<details class="metric-fold"><summary>Статистика и быстрые фильтры</summary><div class="menu-metrics">
+  <a class="menu-metric {% if not status %}selected{% endif %}" href="{% url 'staff_menu' %}"><span>Все позиции</span><strong>{{ counts.total }}</strong></a>
+  <a class="menu-metric {% if status == 'available' %}selected{% endif %}" href="?status=available"><span><i class="menu-dot available"></i> В меню</span><strong>{{ counts.available }}</strong></a>
+  <a class="menu-metric {% if status == 'stopped' %}selected{% endif %}" href="?status=stopped"><span><i class="menu-dot stopped"></i> Стоп-лист</span><strong>{{ counts.stopped }}</strong></a>
+  <a class="menu-metric {% if status == 'hidden' %}selected{% endif %}" href="?status=hidden"><span><i class="menu-dot hidden-state"></i> Скрыто</span><strong>{{ counts.hidden }}</strong></a>
+{% if stock_access %}<a class="menu-metric" href="?status=low"><span>Малый остаток</span><strong>{{ counts.low }}</strong></a><a class="menu-metric" href="?status=empty"><span>Нулевой остаток</span><strong>{{ counts.empty }}</strong></a>{% endif %}
+</div></details>
+<section class="panel menu-admin-panel">
+  <form method="get" class="menu-admin-filters">
+    <label>Поиск<input type="search" name="q" value="{{ q }}" placeholder="Название или состав" maxlength="180"></label>
+    <label>Раздел<select name="group"><option value="">Все разделы</option>{% for group in groups %}<option value="{{ group.pk }}"{% if group_id == group.pk %} selected{% endif %}>{{ group.title }}{% if not group.is_visible %} (скрыт){% endif %}</option>{% endfor %}</select></label>
+    <label>Категория<select name="section"><option value="">Все категории</option>{% for section in sections %}<option data-group="{{ section.group_id }}" value="{{ section.pk }}"{% if section_id == section.pk %} selected{% endif %}>{{ section }}</option>{% endfor %}</select></label>
+    <label>Статус<select name="status"><option value="">Все статусы</option><option value="available"{% if status == 'available' %} selected{% endif %}>В меню</option><option value="stopped"{% if status == 'stopped' %} selected{% endif %}>Стоп-лист</option><option value="hidden"{% if status == 'hidden' %} selected{% endif %}>Скрыто</option>{% if stock_access %}<option value="low"{% if status == 'low' %} selected{% endif %}>Малый остаток</option><option value="empty"{% if status == 'empty' %} selected{% endif %}>Нулевой остаток</option><option value="untracked"{% if status == 'untracked' %} selected{% endif %}>Без учёта</option>{% endif %}</select></label>
+    <div class="menu-admin-actions"><button class="btn btn-primary" type="submit">Найти</button><a class="btn btn-light" href="{% url 'staff_menu' %}">Сбросить</a></div>
+  </form>
+  {% if page.object_list %}{% include "operations/_menu_bulk.html" with bulk_return=request.get_full_path %}{% endif %}
+  <p class="result-count">Найдено: <b>{{ total }}</b></p>
+  <div class="menu-admin-items">
+    {% for item in page %}
+    <article class="menu-admin-item">
+      {% if item.photo_hash %}<img class="menu-thumb" src="{% url 'staff_menu_photo' item.pk %}" alt="" loading="lazy" width="64" height="64">{% else %}<div class="menu-thumb menu-thumb-empty" aria-hidden="true">—</div>{% endif %}
+      <div class="menu-admin-item-name">{% if can_stop or can_bulk_catalog %}<label class="menu-select-item"><input type="checkbox" form="menu-bulk" name="selection" value="{{ item.pk }}|{{ item.updated_at.isoformat }}" aria-label="Выбрать {{ item.name }}"><strong>{{ item.name }}</strong></label>{% else %}<strong>{{ item.name }}</strong>{% endif %}<small>{{ item.section.group.title }} / {{ item.section.title }}</small>{% if item.weight or item.vegan %}<small>{{ item.weight }}{% if item.vegan %} · VEGAN{% endif %}</small>{% endif %}</div>
+      <div class="menu-admin-price">{% if item.price != None %}{{ item.price|floatformat:"-2" }} ₽{% else %}<span class="muted">Без отдельной цены</span>{% endif %}</div>
+      <div class="menu-admin-status">{% if item.menu_state == 'hidden' %}<span class="menu-state hidden-state">Скрыто</span>{% if item.is_stopped %}<small>Также ручной стоп</small>{% endif %}
+        {% elif item.menu_state == 'stopped' %}<span class="menu-state stopped">{% if item.stock_quantity == 0 %}Нет в наличии{% else %}Стоп-лист{% endif %}</span>{% if item.stock_quantity == 0 and item.is_stopped %}<small>Также ручной стоп</small>{% endif %}{% else %}<span class="menu-state available">В меню</span>{% endif %}{% include "operations/_menu_stock_state.html" %}</div>
+      <div class="menu-row-actions">
+        {% if can_stop %}
+        <form method="post" action="{% url 'staff_menu_stop' item.pk %}">
+          {% csrf_token %}<input type="hidden" name="version" value="{{ item.updated_at.isoformat }}"><input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+          {% if item.is_stopped and item.stock_quantity != 0 %}<button class="btn btn-light btn-sm menu-resume" name="state" value="resume" type="submit">Вернуть</button>{% elif not item.is_stopped %}<button class="btn btn-light btn-sm menu-stop" name="state" value="stop" type="submit">В стоп</button>{% endif %}
+        </form>
+        {% endif %}
+        {% if stock_access %}<a class="btn btn-light btn-sm" href="{% url 'staff_menu_stock' item.pk %}">Остаток</a>{% endif %}{% if can_report %}<a class="btn btn-light btn-sm" href="{% url 'staff_menu_report' %}?kind=price&amp;item={{ item.pk }}">Цены</a>{% endif %}
+        {% if perms.operations.change_menuitem %}<a class="btn btn-light btn-sm" href="{% url 'staff_menu_edit' 'item' item.pk %}">Изменить</a>{% endif %}
+      </div>
+    </article>
+    {% empty %}<p class="empty">Блюда не найдены. Измените условия поиска или добавьте позицию.</p>{% endfor %}
+  </div>
+  {% include 'operations/_pagination.html' %}
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin">
+<title>Защита аккаунта · Müller Hall</title>
+<link rel="stylesheet" href="{% static 'site/style.css' %}"><link rel="stylesheet" href="{% static 'site/booking.css' %}"><link rel="stylesheet" href="{% static 'css/security.css' %}">
+<link rel="stylesheet" href="{% static 'site/guest-ui.css' %}">
+</head><body class="status-page"><main class="status-card security-card">
+<a class="brand" href="{% url 'dashboard' %}"><span class="brand__symbol">M</span><span class="brand__text"><strong>MULLER HALL</strong></span></a>
+{% if mode == 'challenge' %}
+<h1>Проверка входа</h1><p>Введите шестизначный код из приложения-аутентификатора или неиспользованный резервный код.</p>
+{% elif mode == 'enroll' %}
+<h1>Настройка 2FA</h1><p>Добавьте аккаунт в приложении-аутентификаторе вручную: тип TOTP, 6 цифр, период 30 секунд, SHA-1.</p>
+{% elif mode == 'codes' %}
+<h1>Резервные коды</h1><p>Сохраните их в надёжном месте отдельно от устройства. Каждый работает один раз. После выхода с этой страницы коды не показываются повторно.</p>
+{% else %}
+<h1>Защита аккаунта</h1>
+{% if mode == 'enabled' %}<div class="status-badge status-confirmed">2FA включена</div><p>Для нового входа требуется код приложения или резервный код.</p>
+{% else %}<p>Подключите приложение-аутентификатор, чтобы при входе дополнительно проверять одноразовый код.{% if required %} В заведении включена обязательная двухфакторная проверка.{% endif %}</p>{% endif %}
+{% endif %}
+{% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+{% if mode == 'challenge' %}
+<form method="post" class="status-form">{% csrf_token %}<label>Код<input name="code" type="text" autocomplete="one-time-code" maxlength="40" required autofocus></label><button class="button button--full" type="submit">Подтвердить вход</button></form>
+<p class="status-note">Если вы потеряли приложение и резервные коды, обратитесь к системному администратору.</p>
+{% elif mode == 'enroll' %}
+<div class="security-key"><label for="mfa-secret">Ключ настройки</label><input id="mfa-secret" value="{{ secret }}" readonly autocomplete="off"></div>
+<form method="post" class="status-form">{% csrf_token %}<label>Код приложения<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus></label><button type="submit" class="button button--full" name="action" value="confirm">Включить 2FA</button></form>
+<form method="post">{% csrf_token %}<button class="button button--ghost button--full" name="action" value="cancel">Начать заново</button></form>
+{% elif mode == 'codes' %}
+<ul class="security-codes">{% for code in codes %}<li>{{ code }}</li>{% endfor %}</ul>
+<a class="button button--full" href="{% url 'dashboard' %}">Я сохранил коды</a>
+{% elif mode == 'enabled' %}
+<p>Неиспользованных резервных кодов: {{ remaining|default:0 }}</p>
+<details><summary>Создать новые резервные коды</summary><form method="post" class="status-form">{% csrf_token %}<label>Текущий пароль<input name="password" type="password" autocomplete="current-password" maxlength="256" required></label><label>Свежий код приложения<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label><p class="status-note">Старые резервные коды перестанут работать. Другие сеансы снова потребуют 2FA.</p><button class="button button--full" type="submit" name="action" value="rotate">Обновить коды</button></form></details>
+<p class="status-note">Отключение 2FA и восстановление потерянного устройства доступны только системному администратору с процедурой смены пароля.</p>
+<a class="button button--ghost button--full" href="{% url 'dashboard' %}">Рабочее место</a>
+{% elif configured %}
+<form method="post" class="status-form">{% csrf_token %}<label>Текущий пароль<input name="password" type="password" autocomplete="current-password" maxlength="256" required autofocus></label><button class="button button--full" name="action" value="start">Начать настройку</button></form>
+{% else %}<p>Подключение пока недоступно: системный администратор должен задать ключ шифрования.</p>{% endif %}
+{% if not required and mode == 'start' %}<a class="button button--ghost button--full" href="{% url 'dashboard' %}">Вернуться на рабочее место</a>{% endif %}
+{% if mode != 'codes' %}<form method="post" action="{% url 'logout' %}" class="status-form">{% csrf_token %}<button class="button button--ghost button--full" type="submit">Выйти</button></form>{% endif %}
+</main></body></html>

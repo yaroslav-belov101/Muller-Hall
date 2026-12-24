@@ -1,0 +1,44 @@
+{% extends 'operations/base.html' %}
+{% block title %}Гостевой сервис · Müller Hall{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/site/member.css">{% endblock %}
+{% block body %}
+<div class="mh desk">
+{% if demo %}<p class="notice">Локальный стенд · уведомления остаются на компьютере, r_keeper работает в режиме симуляции.</p>{% endif %}
+<div class="row"><h1>Гостевой сервис</h1><a href="/staff/guests/">Обновить</a></div>
+<div class="desk-links"><a href="#calls">Обращения · {{ calls|length }}</a>{% if manager %}<a href="#quality">Отзывы</a><a href="#receipts">Оплаты · {{ unpaid|length }}</a><a href="#codes">QR-коды</a>{% endif %}</div>
+{% if chief %}<a class="solid" href="#club-settings">Настройки Müller Club</a>{% endif %}
+{% if manager %}<a class="solid" href="/staff/portal/">Клиентское приложение</a>{% endif %}<h2 id="calls">Ожидают ответа</h2>
+<p>Принятые блюда попадут в черновик заказа. Проверьте его и отправьте на приготовление.</p>
+<div class="service-grid">{% for c in calls %}<article id="call-{{ c.pk }}" class="call-{{ c.kind }}"><small>№ {{ c.visit_id }} · {{ c.visit.visit_date }} {{ c.visit.visit_time|time:"H:i" }} · {{ c.visit.table.label|default:"Без места" }}</small>
+<h3>{{ c.get_kind_display }} · {{ c.created|timesince }} назад</h3>
+{% for r in c.items %}<p>{{ r.name }} × {{ r.qty }} {% if r.modifier %}· {{ r.modifier }}{% endif %} · {{ r.price }} ₽/шт.</p>{% endfor %}{{ c.note }}
+<form method="post">{% csrf_token %}<input type="hidden" name="call" value="{{ c.pk }}">{% if c.kind != "food" and not c.taken %}<button name="action" value="take">Взять в работу</button>{% elif c.taken %}В работе · {{ c.actor }}{% endif %}<button name="action" value="accept">{% if c.kind == "food" %}Принять{% else %}Выполнено{% endif %}</button> <button class="sub" name="action" value="decline">Отклонить</button>
+{% if c.visit.shift_state %}<a href="{% url 'visit_order' c.visit_id %}">Заказ</a>{% endif %}</form></article>
+{% empty %}<article>Новых обращений нет</article>{% endfor %}</div>
+<a href="{% url 'active_orders' %}">Открыть активные заказы →</a>
+{% if manager %}
+{% if card %}<article id="holder"><small>MÜLLER CLUB</small><h3>{{ card_name }}{% if rules.points_enabled %} · Баллы {{ card.balance }}{% endif %}</h3>
+<p>Завершённые визиты для сверки · {{ card_visits|join:", "|default:"нет" }}</p>
+{% for gift in available %}<form method="post">{% csrf_token %}<input type="hidden" name="card" value="{{ card_token }}"><input type="hidden" name="gift_id" value="{{ gift.pk }}">
+<strong>{{ gift.title }}</strong> · до {{ gift.expires }} <button name="action" value="use_gift">Подтвердить выдачу</button></form>{% empty %}<p>Нет подарков к выдаче.</p>{% endfor %}
+{% if chief and rules.gifts_enabled %}<details><summary>Назначить персональный подарок</summary><form method="post">{% csrf_token %}
+<input type="hidden" name="card" value="{{ card_token }}"><label>Подарок<input required name="title" maxlength="140" placeholder="Например, десерт на выбор"></label>
+<label>Получить до включительно<input type="date" name="expires" required></label><button name="action" value="issue_gift">Добавить гостю</button></form></details>{% endif %}</article>{% endif %}
+<h2 id="quality">Качество обслуживания</h2><div class="desk-stats">
+<article>Оценка<strong>{{ stats.avg|floatformat:1|default:"—" }} / 5</strong></article>
+<article>Отзывов<strong>{{ stats.count }}</strong></article>
+<article>Вернулись<strong>{{ repeat }} из {{ stats.visitors }}</strong></article>
+<article>Среднее время ответа<strong>{{ response|default:"—" }}</strong></article></div>
+<details><summary>Отзывы · сначала низкие оценки</summary>{% for l in reviews %}<article><strong>№ {{ l.visit_id }} · {{ l.score }}/5</strong> {{ l.review }}</article>{% endfor %}</details>
+<details id="receipts"><summary>Müller Club · подтвердить оплату</summary>
+{% for l in unpaid %}<article><strong>№ {{ l.visit_id }} · {{ l.visit.visit_date }} · {{ l.visit.name }}</strong>
+<p><a class="solid" href="{% url 'keeper_match' l.pk %}">Сверить с r_keeper</a></p><p>Или введите оплату вручную</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="link" value="{{ l.pk }}">
+<label>Сумма до скидки в целых рублях<input name="amount" type="number" min="1" required></label>
+{% if rules.points_enabled %}<label>Списать баллов<input name="spent" type="number" min="0" value="0" required></label>{% endif %}
+<label><input name="paid_confirm" type="checkbox" required> Оплата проверена{% if rules.points_enabled %}, списание согласовано с гостем{% endif %}</label>
+<button name="action" value="receipt">Учесть оплату</button></form></article>{% empty %}Нет ожидающих оплат{% endfor %}</details>
+{% if chief %}{% include "member/promos.html" %}{% endif %}
+<details id="codes"><summary>QR-коды для печати</summary><article>{% for t in tables %}<a class="solid" href="{% url 'member_qr' t.pk %}">{{ t.label }}</a> {% endfor %}</article></details>
+{% endif %}</div>
+{% endblock %}

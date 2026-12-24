@@ -1,0 +1,6 @@
+<div class="dish-grid">{% for item in dishes %}<article>
+<a href="/my/menu/{{ item.pk }}/">{% if item.photo_hash %}<img loading="lazy" src="{% url 'menu_photo' item.pk item.photo_hash %}" alt="">{% endif %}<small>{{ item.section.title }}</small><h3>{{ item.name }}</h3></a>
+<p>{{ item.weight }} {% if item.effective_stopped %}Временно нет{% elif item.price %}{{ item.price }} ₽{% else %}Уточните цену{% endif %}</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="inside" value="1"><input type="hidden" name="item" value="{{ item.pk }}">
+{% if item.price and not item.effective_stopped %}<button name="action" value="add">В корзину</button>{% endif %}
+<button name="action" value="favorite" class="sub" aria-label="Избранное · {{ item.name }}" aria-pressed="{% if item.pk in favs %}true{% else %}false{% endif %}">{% if item.pk in favs %}♥{% else %}♡{% endif %}</button></form></article>{% empty %}<article>Нет подходящих блюд. <a href="/my/menu/?avoid=">Открыть всё меню</a></article>{% endfor %}</div>

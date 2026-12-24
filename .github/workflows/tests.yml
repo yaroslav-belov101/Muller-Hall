@@ -1,0 +1,33 @@
+name: Checks
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.lock.txt coverage==7.18.0
+      - run: python manage.py check
+        env:
+          DJANGO_DEBUG: 'True'
+      - run: python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_DEBUG: 'True'
+      - run: python manage.py collectstatic --noinput
+        env:
+          DJANGO_DEBUG: 'True'
+      - run: python -m coverage run --source=config,operations --omit="*/migrations/*,*/tests.py" manage.py test --noinput
+        env:
+          MULLER_TEST_DB: ${{ runner.temp }}/muller-test.sqlite3
+      - run: python -m coverage report -m
+      - run: python -m coverage xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-coverage
+          path: coverage.xml
+      - run: node --test tests/*.cjs

@@ -1,0 +1,8 @@
+{% extends 'operations/order_base.html' %}
+{% block title %}Заказы · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro order-page-intro"><div><h1>Внутренние заказы</h1><p class="muted">История по визитам, без кассовых платежей.</p></div><div class="order-head-actions"><a class="btn btn-primary" href="{% url 'hall' %}">Схема зала</a><a class="btn btn-light" href="{% url 'order_queue' %}">Приготовление</a>{% if can_report %}<a class="btn btn-light" href="{% url 'order_report' %}">Аналитика блюд</a>{% endif %}</div></section>
+<section class="panel"><form method="get" class="order-history-filter"><label>Статус<select name="state"><option value="">Все</option>{% for value,label in states %}<option value="{{ value }}"{% if state == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><button class="btn btn-primary" type="submit">Показать</button></form>
+{% for order in page %}<article class="order-history-row order-history-ticket"><div><strong>Заказ №{{ order.pk }} · {{ order.table_label }}</strong><small>{{ order.business_day|date:"d.m.Y" }} · {{ order.guest_count }} гостей</small></div><span class="order-status order-{{ order.state }}">{{ order.get_state_display }}</span><strong>{{ order.amount|floatformat:2 }} ₽</strong><a class="btn btn-light btn-sm" href="{% url 'service_order_detail' order.pk %}">Открыть</a></article>{% empty %}<p class="empty">Заказы не найдены.</p>{% endfor %}
+{% include 'operations/_pagination.html' %}</section>
+{% endblock %}

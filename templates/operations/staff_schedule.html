@@ -1,0 +1,43 @@
+{% extends 'operations/base.html' %}
+{% block title %}График работы · Müller Hall{% endblock %}
+{% block body %}
+<header class="work-page-head">
+  <div><h1>{% if manager %}График работы{% else %}Мой график{% endif %}</h1><p class="muted">Плановые смены в часовом поясе заведения. Фактическое время учитывается отдельно.</p></div>
+  <div class="staff-page-actions"><a class="btn btn-light" href="{% url 'staff_time_report' %}">Учёт времени</a>{% if has_candidates %}<a class="btn btn-primary" href="{% url 'staff_plan_add' %}?day={{ today|date:'Y-m-d' }}">+ Плановая смена</a>{% endif %}</div>
+</header>
+{% if error %}<p class="alert alert-error">{{ error }}</p><a class="btn btn-light" href="{% url 'staff_schedule' %}">Текущая неделя</a>{% else %}
+<section class="work-panel staff-schedule-toolbar">
+  <div class="staff-week-nav">
+    <a class="btn btn-light" aria-label="Предыдущая неделя" href="?week={{ previous|date:'Y-m-d' }}{% if selected_id %}&amp;employee={{ selected_id }}{% endif %}{% if show_cancelled %}&amp;cancelled=1{% endif %}">‹</a>
+    <div><h2>{{ week|date:'d.m' }} – {{ last_day|date:'d.m.Y' }}</h2><a class="work-text-link" href="?{% if selected_id %}employee={{ selected_id }}{% endif %}{% if show_cancelled %}&amp;cancelled=1{% endif %}">Текущая неделя</a></div>
+    <a class="btn btn-light" aria-label="Следующая неделя" href="?week={{ next|date:'Y-m-d' }}{% if selected_id %}&amp;employee={{ selected_id }}{% endif %}{% if show_cancelled %}&amp;cancelled=1{% endif %}">›</a>
+  </div>
+  <form method="get" class="work-menu-filter staff-filter">
+    <label><span>Неделя выбранной даты</span><input type="date" name="week" value="{{ week|date:'Y-m-d' }}" required></label>
+    {% if manager %}<label><span>Сотрудник</span><select name="employee"><option value="">Все доступные сотрудники</option>{% for person in employees %}<option value="{{ person.pk }}" {% if person.pk == selected_id %}selected{% endif %}>{{ person.get_full_name|default:person.username }}{% if not person.is_active %} (отключён){% endif %}</option>{% endfor %}</select></label>{% endif %}
+    <label class="staff-checkbox"><input type="checkbox" name="cancelled" value="1" {% if show_cancelled %}checked{% endif %}>Показать отменённые</label>
+    <button class="btn btn-light">Показать</button>
+  </form>
+</section>
+<div class="staff-week-grid">
+  {% for day in days %}
+  <section class="staff-day {% if day.day == today %}staff-day-current{% endif %}">
+    <header class="staff-day-head"><div><span>{{ day.day|date:'l' }}</span><h2>{{ day.day|date:'d.m' }}</h2></div>{% if day.day == today %}<span class="staff-today-mark">Сегодня</span>{% endif %}</header>
+    <div class="staff-day-plans">
+    {% for plan in day.plans %}
+      <article class="staff-plan-card {% if plan.cancelled_at %}staff-plan-cancelled{% endif %}" data-plan="{{ plan.pk }}">
+        {% if manager %}<strong>{{ plan.employee.get_full_name|default:plan.employee.username }}</strong>{% endif %}
+        <span>{{ plan.position }}</span>
+        <div class="staff-plan-time"><b>{{ plan.starts_at|date:'H:i' }}–{{ plan.ends_at|date:'H:i' }}</b><small>{{ plan.starts_at|date:'d.m' }}–{{ plan.ends_at|date:'d.m' }} · {{ plan.duration }}</small></div>
+        {% if plan.cancelled_at %}<span class="work-warning">Отменена</span>{% elif plan.needs_review %}<span class="work-warning">Должность или доступ изменились</span>{% endif %}
+        {% if plan.can_cancel %}<div class="staff-plan-actions">{% if plan.can_edit %}<a class="work-text-link" href="{% url 'staff_plan_edit' plan.pk %}">Изменить</a>{% endif %}<form method="post" action="{% url 'staff_plan_cancel' plan.pk %}" data-confirm="Отменить эту плановую смену?">{% csrf_token %}<input type="hidden" name="revision" value="{{ plan.revision }}"><button class="btn btn-quiet btn-sm">Отменить</button></form></div>{% endif %}
+      </article>
+    {% empty %}<p class="staff-day-empty">Нет смен</p>{% endfor %}
+    </div>
+    {% if has_candidates and day.day >= today %}<a class="staff-day-add" href="{% url 'staff_plan_add' %}?day={{ day.day|date:'Y-m-d' }}">+ Смена</a>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+<p class="muted staff-help">Ночные смены показаны по дате начала; если смена начинается до этой недели и заканчивается в понедельник, она также показана в понедельник. Начавшиеся смены не редактируются.</p>
+{% endif %}
+{% endblock %}

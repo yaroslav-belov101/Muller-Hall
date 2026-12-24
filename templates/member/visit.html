@@ -1,0 +1,21 @@
+{% with v=link.visit %}
+<article id="visit-{{ v.pk }}">
+{% if v.bundle %}<p>Совместная заявка · {{ v.bundle|stringformat:"s"|slice:":8" }} · Управляйте каждой услугой отдельно.</p>{% endif %}
+<div class="row"><small>№ {{ v.pk }} · {{ v.get_service_display }}</small><strong class="visit-state state-{{ v.status }}">{{ v.get_status_display }}</strong></div>
+<h3>{{ v.visit_date|date:"j E Y"|default:"Дата уточняется" }} · {{ v.visit_time|time:"H:i"|default:"Время уточняется" }}{% if v.visit_time and v.visit_time.hour < 4 %} (+1 день){% endif %}</h3>
+<p>Гостей · {{ v.guests }} · {{ v.effective_duration }} мин.{% if v.table %} · {{ v.table.label }}{% endif %}</p>
+{% if v.status != 'completed' and v.status != 'cancelled' %}
+<a class="solid" href="{{ link.url }}">Управлять визитом</a>
+{% if v.status == "confirmed" %}<button type="button" class="sub invite" data-invite="Встречаемся в Müller Hall! {{ v.get_service_display }} · {{ v.visit_date|date:'d.m.Y' }} в {{ v.visit_time|time:'H:i' }}{% if v.visit_time.hour < 4 %} (+1 день){% endif %}. Йошкар-Ола, Ленинский проспект, 6.">Пригласить друзей</button>{% endif %}
+<form method="post">{% csrf_token %}<input type="hidden" name="visit" value="{{ v.pk }}">
+{% if link.live %}{% include 'member/pages/call_buttons.html' %}
+{% elif link.today and v.status == "confirmed" %}<button name="action" value="here">Я на месте</button> <button class="sub" name="action" value="late">Опоздаю на 15 минут</button>{% endif %}</form>
+{% endif %}
+{% for c in v.calls.all %}{% if not c.items %}<p>{{ c.get_kind_display }} · {% if c.declined %}отклонено{% elif c.handled %}выполнено{% elif c.taken %}в работе{% else %}отправлено{% endif %}</p>{% endif %}{% if c.items %}<p>Заявка на заказ · {% if c.declined %}отклонена{% elif c.handled %}принята сотрудником. Статус блюд появится после отправки на приготовление{% else %}на проверке{% endif %}<br>{% for r in c.items %}{{ r.name }} × {{ r.qty }} {{ r.modifier }}<br>{% endfor %}</p>{% endif %}{% endfor %}
+{% if link.lines %}<h4>Заказ</h4>{% for l in link.lines %}<p>{% if l.menu_item_id and l.menu_item.published %}<a href="/my/menu/{{ l.menu_item_id }}/">{{ l.item_name }}</a>{% else %}{{ l.item_name }}{% endif %} × {{ l.quantity }} · {{ l.subtotal }} ₽ · {{ l.get_state_display }}{% if l.kitchen_note %} · {{ l.kitchen_note }}{% endif %}</p>{% endfor %}<strong>Сумма {{ link.total }} ₽</strong>
+{% if v.status == "completed" %}<form method="post">{% csrf_token %}<input type="hidden" name="visit" value="{{ v.pk }}"><button class="sub" name="action" value="repeat_food">Повторить поданные блюда</button><p>По текущим ценам, без пожеланий и дублей. Проверьте корзину перед отправкой.</p></form>{% endif %}{% endif %}
+{% if link.clubreceipt and club.rules.points_enabled %}<p>Баллы · +{{ link.clubreceipt.earned }} / −{{ link.clubreceipt.spent }}</p>{% endif %}
+{% if v.status == "completed" %}{% if link.score %}<p>Ваша оценка {{ link.score }}/5 · {{ link.review }}</p>{% else %}
+<form method="post">{% csrf_token %}<input type="hidden" name="visit" value="{{ v.pk }}"><label>Оцените визит<select name="score" required><option value="" selected disabled>Выберите оценку</option>{% for n in "54321" %}<option>{{ n }}</option>{% endfor %}</select></label><textarea name="review" placeholder="Что вам понравилось? Что улучшить?" maxlength="800"></textarea><button name="action" value="review">Отправить отзыв</button></form>{% endif %}{% endif %}
+{% if v.service == "table" or v.service == "bowling" or v.service == "billiards" %}<p><a href="/?repeat={{ v.service }}&amp;people={{ v.guests }}&amp;duration={{ v.effective_duration }}#booking">Забронировать снова →</a></p>{% endif %}
+</article>{% endwith %}

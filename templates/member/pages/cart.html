@@ -1,0 +1,12 @@
+<section id="cart"><h2>Корзина</h2><article>
+{% for row in rows %}<form class="row" method="post">{% csrf_token %}<input type="hidden" name="item" value="{{ row.key }}"><span>{{ row.name }} · {{ row.qty }} × {{ row.price }} ₽{% if not row.ok %} · Выберите заново{% endif %}</span><div class="qty">{% if row.ok %}<button class="sub" name="action" value="less" aria-label="Уменьшить количество {{ row.name }}" {% if row.qty <= 1 %}disabled{% endif %}>−</button><button class="sub" name="action" value="more" aria-label="Увеличить количество {{ row.name }}" {% if row.qty >= 99 %}disabled{% endif %}>+</button>{% endif %}<button class="sub" name="action" value="remove">Убрать</button></div></form>
+<details><summary>{% if row.modifier %}{{ row.modifier }} · изменить{% else %}Пожелание к блюду{% endif %}</summary><form method="post">{% csrf_token %}<input type="hidden" name="item" value="{{ row.key }}"><label>{{ row.name }}<input name="modifier" maxlength="90" value="{{ row.modifier }}" placeholder="Например, без лука"></label><button name="action" value="modifier">Сохранить пожелание</button></form><small>Для всех порций. Возможность изменения подтвердит сотрудник.</small></details>
+{% empty %}<p>Выберите блюда для предзаказа или текущего визита.</p>{% endfor %}
+<a href="/my/menu/">Перейти в меню →</a> · <a href="/my/menu-copy/">Меню без интернета</a>
+{% if rows %}<h3>Итого {{ total }} ₽</h3>
+{% if bookable %}<form method="post">{% csrf_token %}
+<label>Выберите визит<select name="visit">{% for v in bookable %}<option value="{{ v.pk }}">{{ v.get_service_display }} · {{ v.visit_date }} {{ v.visit_time|time:"H:i" }}</option>{% endfor %}</select></label>
+<label>Пожелания к подаче<input name="note" maxlength="200"></label>
+<p>Сотрудник проверит заказ после посадки. Оплата в заведении.</p>
+<button name="action" value="food">Отправить заказ</button></form>
+{% else %}<p>Заказ можно отправить после подтверждения брони. <a href="/my/bookings/">Проверить визиты</a></p>{% endif %}{% endif %}</article></section>

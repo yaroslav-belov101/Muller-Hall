@@ -1,0 +1,42 @@
+{% extends 'operations/base.html' %}
+{% block title %}Рабочее место · Müller Hall{% endblock %}
+{% block body %}
+<header class="work-hero work-hero-v33">
+  <div class="work-hero-title">
+    <p class="work-date">{{ business_day|date:'d.m.Y' }} · Рабочая дата</p>
+    <h1>Рабочее место</h1>
+    <p>{{ request.user.get_full_name|default:request.user.username }} · {{ role }}</p>
+  </div>
+  <div class="work-hero-shift">
+    <div><span class="work-status {% if shift %}on{% endif %}">{% if shift %}Смена открыта{% else %}Вне смены{% endif %}</span>
+    {% if shift %}<small>С {{ shift.started_at|date:'d.m в H:i' }}</small>{% endif %}</div>
+    <form method="post" {% if shift %}data-confirm="Закрыть рабочую смену? Все её назначения будут сняты."{% endif %}>
+      {% csrf_token %}<button class="btn {% if shift %}btn-light{% else %}btn-primary{% endif %}" name="action" value="{% if shift %}close{% else %}open{% endif %}">{% if shift %}Закрыть смену{% else %}Открыть смену{% endif %}</button>
+    </form>
+  </div>
+</header>
+<section id="live-work" hidden class="work-panel"><div class="live-head"><h2>Сейчас в смене</h2><a href="/staff/guests/">К обращениям →</a></div><p></p><div></div></section>
+<div class="work-v33">
+  <section class="work-panel staff-personal-plan">
+    <div><span class="muted">Мой график</span>{% if personal_plan %}<strong>{{ personal_plan.starts_at|date:'d.m H:i' }} — {{ personal_plan.ends_at|date:'d.m H:i' }}</strong><small>Плановая смена · {{ personal_plan.position }}{% if personal_plan.position != role %} · Требуется уточнение должности{% endif %}</small>{% else %}<strong>Предстоящих смен нет</strong>{% endif %}</div>
+    {% if shift %}<div><span class="muted">Текущая фактическая смена</span><strong>{{ open_duration }}</strong><small>На момент открытия страницы</small></div>{% endif %}
+    <div class="staff-page-actions"><a class="btn btn-light" href="{% url 'staff_schedule' %}">График работы</a><a class="btn btn-light" href="{% url 'staff_time_report' %}">Учёт времени</a></div>
+  </section>
+  {% if manager %}
+    {% include 'operations/workspace/_manager.html' %}
+    {% include 'operations/workspace/_shifts.html' %}
+  {% elif role == 'Официант' %}
+    {% include 'operations/workspace/_waiter.html' %}
+  {% elif role == 'Бармен' %}
+    {% include 'operations/workspace/_bartender.html' %}
+  {% endif %}
+  <section class="work-panel">
+    <div class="work-section-head"><h2>{% if manager %}Последние завершённые смены{% else %}Мои завершённые смены{% endif %}</h2><a class="work-text-link" href="{% url 'shift_history' %}">Вся история →</a></div>
+    {% if history %}
+      <div class="work-history">
+        {% for s in history %}<div class="work-history-row">{% if manager %}<strong>{{ s.employee.get_full_name|default:s.employee.username }}</strong>{% endif %}<span>{{ s.started_at|date:'d.m.Y H:i' }} — {{ s.ended_at|date:'d.m.Y H:i' }}</span><span class="work-history-duration">{{ s.shift_duration }}</span></div>{% endfor %}
+      </div>
+    {% else %}<p class="muted">Завершённых смен пока нет.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

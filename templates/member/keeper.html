@@ -1,0 +1,15 @@
+{% extends 'operations/base.html' %}
+{% block extra_head %}<link rel="stylesheet" href="/static/site/member.css">{% endblock %}
+{% block body %}<div class="mh desk"><a href="/staff/guests/">← Гостевой сервис</a>
+<h2>Сверка с r_keeper 7</h2>
+<article><strong>Визит №{{ link.visit_id }} · {{ link.visit.name }} · {{ link.visit.visit_date }}</strong>
+{% if mode == "demo" %}<p class="notice">Симулятор · тестовая сумма 1 250,50 ₽. Связи с кассой нет.</p>{% endif %}
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+{% if mode == "off" %}<p>XML-интерфейс отключён. Настройте RK7_URL, RK7_USER и RK7_PASSWORD или используйте ручное подтверждение.</p>
+{% else %}<form method="post">{% csrf_token %}
+<label>GUID заказа<input name="guid" value="{{ guid }}" maxlength="38" required {% if ticket %}readonly{% endif %}></label>
+{% if ticket %}<input name="ticket" type="hidden" value="{{ ticket }}">
+<h3>Сумма заказа · {{ amount }} ₽</h3>
+<label><input name="confirm" value="yes" type="checkbox" required> Проверил визит, сумму и отсутствие возвратов, бонусных списаний и предыдущего начисления.</label>
+<button>Подтвердить оплату</button>{% else %}<button>Проверить оплату</button>{% endif %}
+</form><p>Только чтение. В кассу не отправляются операции оплаты и списания.</p>{% endif %}</article></div>{% endblock %}

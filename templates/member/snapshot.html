@@ -1,0 +1,8 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Сохранённое меню · Müller Hall</title>
+<style>body{background:#f6f3eb;color:#183c32;font:16px/1.5 system-ui;margin:24px auto;max-width:760px;padding:0 18px}h1,h2{font-family:Georgia}article{padding:14px 0;border-bottom:1px solid #d5cdba}a{color:inherit;text-underline-offset:4px}body{overflow-wrap:anywhere}h2{background:#183c32;color:#fff4d8;border-radius:12px;padding:8px 14px}article{background:white;border:0;border-radius:12px;padding:16px;margin:8px 0}nav{display:flex;gap:8px;flex-wrap:wrap}nav a{background:#dce7dc;padding:8px 12px;border-radius:20px;text-decoration:none}</style></head>
+<body id="start"><a href="/my/">Мой Müller</a> · <a href="/menu/">Актуальное меню</a><h1>Копия меню</h1>
+<p>Сохранено {{ now|date:"d.m.Y H:i" }}. Цены, наличие и состав уточните у сотрудников. Заказ доступен только при подключении к сети.</p>
+<nav aria-label="Разделы сохранённого меню">{% for item in items %}{% ifchanged item.section__title %}<a href="#section-{{ forloop.counter }}">{{ item.section__title }}</a>{% endifchanged %}{% endfor %}</nav>
+{% for item in items %}{% ifchanged item.section__title %}<h2 id="section-{{ forloop.counter }}">{{ item.section__title }}</h2>{% endifchanged %}
+<article><strong>{{ item.name }}{% if item.price %} · {{ item.price }} ₽{% endif %}</strong><br>{{ item.description }}{% if item.allergens %}<br>Аллергены · {{ item.allergens }}{% endif %}</article>{% endfor %}<p><a href="#start">К разделам ↑</a></p></body></html>

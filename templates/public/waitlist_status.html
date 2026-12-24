@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin">
+  <title>Лист ожидания — Muller Hall</title>
+  <link rel="icon" href="{% static 'photos/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'site/style.css' %}"><link rel="stylesheet" href="{% static 'site/booking.css' %}">
+<link rel="stylesheet" href="{% static 'site/guest-ui.css' %}">
+</head>
+<body class="status-page">
+<main class="status-card"><a class="status-home" href="/my/">Мой Müller →</a>
+  <a class="brand" href="{% url 'home' %}"><span class="brand__symbol">M</span><span class="brand__text"><strong>MULLER HALL</strong></span></a>
+  <h1>Лист ожидания</h1>
+  {% if state == 'waiting' %}
+    {% if available %}<div class="status-badge status-confirmed">Время доступно</div><p>Запрошенный интервал свободен по текущему расписанию. Отправьте заявку, чтобы закрепить ресурс; администратор ещё должен подтвердить визит.</p>
+    {% elif invalid %}<div class="status-badge">Подбор недоступен</div><p>Онлайн-подбор временно недоступен для этого времени. Свяжитесь с администратором или проверьте позже.</p>
+    {% else %}<div class="status-badge">Ожидаем свободное место</div><p>Место пока не зарезервировано. Сохраните ссылку и проверьте её позже.</p>{% endif %}
+  {% elif state == 'converted' %}<div class="status-badge status-confirmed">Заявка создана</div><p>Вы вышли из листа ожидания. Дождитесь подтверждения администратора.</p>
+  {% elif state == 'cancelled' %}<div class="status-badge status-cancelled">Отменено</div><p>Вы больше не в листе ожидания.</p>
+  {% else %}<div class="status-badge status-cancelled">Время прошло</div><p>Выберите другую дату для посещения.</p>{% endif %}
+  <dl class="booking-summary">
+    <div><dt>Услуга</dt><dd>{{ item.get_service_display }}</dd></div>
+    <div><dt>Дата</dt><dd>{{ item.visit_date|date:'d.m.Y' }}</dd></div>
+    <div><dt>Время</dt><dd>{{ item.visit_time|time:'H:i' }}{% if item.visit_time.hour < 4 %} (+1 день){% endif %}</dd></div>
+    <div><dt>Гостей</dt><dd>{{ item.guests }}</dd></div>
+    <div><dt>Продолжительность</dt><dd>{{ item.get_duration_minutes_display }}</dd></div>
+  </dl>
+  {% if error %}<p role="alert" class="form-error">{{ error }}</p>{% endif %}
+  {% if state == 'waiting' %}
+    <div class="status-actions">
+      {% if available %}<form method="post" action="{% url 'waitlist_convert' token %}">{% csrf_token %}<button class="button button--full" type="submit">Отправить заявку</button></form>{% endif %}
+      <a class="button button--ghost button--full" href="{% url 'waitlist_status' token %}">Проверить доступность</a>
+      <form method="post" action="{% url 'waitlist_cancel' token %}" class="status-cancel">{% csrf_token %}<button class="button button--ghost button--full" type="submit">Выйти из листа ожидания</button></form>
+    </div>
+    {% if item.email %}<p class="form-note">Указан email для сообщения о свободном времени, если письма включены. Доставка письма не гарантирована.</p>{% endif %}
+  {% elif booking_url %}<a class="button button--full" href="{{ booking_url }}">Статус заявки</a>{% endif %}
+  <p class="form-note">Лист ожидания не даёт приоритета и не удерживает стол. Не передавайте ссылку посторонним.</p>
+  <div class="status-actions"><a class="button button--ghost" href="{% url 'home' %}#booking">Выбрать другое время</a><a class="button button--ghost" href="tel:+78362513330">Связаться с администратором</a></div>
+</main>
+</body></html>

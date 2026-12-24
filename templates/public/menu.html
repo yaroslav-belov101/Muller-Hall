@@ -1,0 +1,107 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171411">
+  <meta name="description" content="Меню ресторана «Фрау Мюллер» в Muller Hall, Йошкар-Ола: салаты, закуски, горячие блюда, пасты, десерты, бизнес-ланч и детское меню.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <title>Меню — Muller Hall, Йошкар-Ола</title>
+  <link rel="icon" href="{% static 'photos/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'site/style.css' %}">
+  <link rel="stylesheet" href="{% static 'site/menu.css' %}">
+<link rel="stylesheet" href="{% static 'site/guest-ui.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#menu-content">Перейти к содержимому</a>
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'home' %}" aria-label="Muller Hall — главная">
+        <span class="brand__symbol">M</span>
+        <span class="brand__text"><strong>MULLER HALL</strong><small>ТЕРРИТОРИЯ ОТДЫХА</small></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav"><span></span><span></span></button>
+      <nav class="main-nav" id="main-nav" aria-label="Главная навигация">
+        <a href="{% url 'home' %}#about">О нас</a><a href="{% url 'home' %}#experiences">Развлечения</a><a href="{% url 'home' %}#restaurant">Ресторан</a><a href="{% url 'home' %}#events">Афиша</a><a href="{% url 'home' %}#banquets">Банкеты</a><a href="{% url 'home' %}#contacts">Контакты</a>
+      </nav>
+      <div class="header-contacts"><a class="mh-link" href="/my/">Мой Müller{% if member.basket %} · {{ member.basket|length }}{% endif %}</a><a class="button button--small" href="{% url 'home' %}#booking">Забронировать</a></div>
+    </div>
+  </header>
+
+  <main id="menu-content" class="menu-page">
+    <div class="container">
+      <div class="menu-hero">
+        <p class="eyebrow"><span></span> Ресторан «Фрау Мюллер»</p>
+        <h1>Меню <em>Muller Hall</em></h1>
+        <a class="mh-link" href="/my/cart/">{% if member %}Корзина · {{ member.basket|length }}{% else %}Войти для заказа и избранного{% endif %}</a><p>Актуальное меню ресторана. Найдите любимое блюдо, посмотрите состав и стоимость.</p>
+      </div>
+
+      {% if popular %}<div class="menu-picks">Популярное за 30 дней {% for dish in popular %}<a href="#dish-{{ dish.pk }}">{{ dish.name }}</a>{% endfor %}</div>{% endif %}
+      {% if suggestions %}<div class="menu-picks">К вашей корзине {% for dish in suggestions %}<a href="#dish-{{ dish.pk }}">{{ dish.name }} · {{ dish.price }} ₽</a>{% endfor %}</div>{% endif %}
+      <div class="guest-menu-tools" id="menu-tools" hidden>
+        <label class="guest-menu-search"><span>Найти блюдо</span><input id="menu-search" type="search" placeholder="Например, салат или курица" autocomplete="off"></label>
+        <label class="guest-menu-available"><input type="checkbox" id="menu-available"> Только доступные</label>
+        <label>До, ₽ <input type="number" id="price-limit" min="0" placeholder="Без лимита"></label>
+        {% if member %}<label class="guest-menu-available"><input type="checkbox" id="menu-favorites"> Только избранное</label>{% endif %}
+        <button type="button" class="reset-menu">Сбросить фильтры</button>
+        <details class="food-filter"><summary>Состав и аллергены</summary>
+          <label><input id="vegan-only" type="checkbox"> Только с отметкой VEGAN</label>
+          <label>Исключить из описания и аллергенов<input type="search" id="avoid-food" placeholder="Например, молоко, орех"></label>
+          <label><input type="checkbox" id="declared-only"> Только с информацией об аллергенах</label>
+          <p>Поиск по тексту может пропустить ингредиенты. При аллергии обязательно уточните состав у сотрудника.</p>
+        </details>
+        <p id="menu-results" role="status" aria-live="polite"></p>
+      </div>
+      <nav class="menu-tabs" aria-label="Разделы меню">
+        {% for menu in menus %}<a class="menu-tabs__main" href="#{{ menu.id }}">{{ menu.title }}</a>{% for section in menu.sections %}<a href="#{{ section.id }}">{{ section.title }}</a>{% endfor %}{% endfor %}
+      </nav>
+
+      <p class="menu-empty" id="menu-empty" hidden>По вашему запросу ничего не найдено. Попробуйте другое название или сбросьте фильтры.</p>
+      {% for menu in menus %}
+      <section class="menu-group" id="{{ menu.id }}" aria-labelledby="{{ menu.id }}-title">
+        <h2 id="{{ menu.id }}-title">{{ menu.title }}</h2>
+        {% if menu.subtitle %}<p class="menu-sub">{{ menu.subtitle }}</p>{% endif %}
+        {% for section in menu.sections %}
+        <div class="menu-section" id="{{ section.id }}">
+          <h3>{{ section.title }}</h3>
+          {% if section.note %}<p class="menu-note">{{ section.note }}</p>{% endif %}
+          <ul class="menu-list">
+            {% for item in section.items %}
+            <li id="dish-{{ item.pk }}" class="menu-item{% if item.stopped %} menu-item-stopped{% endif %}{% if item.photo %} menu-item-with-photo{% endif %}" data-allergens="{{ item.allergens }}" data-price="{{ item.price|default_if_none:'' }}" data-stopped="{{ item.stopped|yesno:'true,false' }}">
+              {% if item.photo %}<img class="menu-item-photo" src="{{ item.photo }}" alt="Фото блюда: {{ item.name }}" width="116" height="116" loading="lazy" decoding="async">{% endif %}
+              <div class="menu-item-copy">
+                <h4>{{ item.name }}{% if item.vegan %}<span class="menu-vegan">VEGAN</span>{% endif %}</h4>
+                {% if item.desc %}<p>{{ item.desc }}</p>{% endif %}
+                {% if item.nutrition %}<p>КБЖУ на порцию · {{ item.nutrition }}</p>{% endif %}
+                {% if item.allergens %}<p>Аллергены · {{ item.allergens }}</p>{% endif %}
+                {% if item.weight %}<span class="menu-meta">{{ item.weight }}</span>{% endif %}
+                <button class="dish-info" type="button" hidden>Подробнее</button>
+                {% if member %}<form class="dish-tools" action="/my/" method="post">{% csrf_token %}
+                <input type="hidden" name="item" value="{{ item.pk }}"><button name="action" value="favorite" aria-label="Избранное" aria-pressed="{% if item.pk in favorites %}true{% else %}false{% endif %}">{% if item.pk in favorites %}♥{% else %}♡{% endif %}</button>
+                {% if item.price and not item.stopped %}<button name="action" value="add">+ В корзину</button>{% endif %}</form>{% endif %}
+                {% if item.stopped %}<span class="guest-menu-stopped">Временно нет в наличии</span>{% endif %}
+              </div>
+              {% if item.price != None %}<span class="menu-price">{{ item.price|floatformat:"-2" }}&nbsp;₽</span>{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+      </section>
+      {% empty %}<p class="menu-empty">Меню временно обновляется. Уточните ассортимент у администратора.</p>{% endfor %}
+
+      <p class="menu-disclaimer">Цены в рублях. Состав и выход блюд могут незначительно отличаться — актуальную информацию уточняйте у официанта. Информацию об аллергенах запрашивайте у администратора.</p>
+      <p style="margin-top:28px"><a class="button" href="{% url 'home' %}#booking">Забронировать столик <span aria-hidden="true">↗</span></a></p>
+    </div>
+  </main>
+
+  <dialog id="dish-sheet" aria-labelledby="dish-name"><form method="dialog"><button class="reset-menu">Закрыть</button></form><div></div></dialog>
+  {% if member %}<a id="cart-float" href="/my/cart/">Корзина · {{ member.basket|length }}</a>{% endif %}
+  <footer class="site-footer"><div class="container footer__main"><a class="brand" href="{% url 'home' %}"><span class="brand__symbol">M</span><span class="brand__text"><strong>MULLER HALL</strong><small>ТЕРРИТОРИЯ ОТДЫХА</small></span></a><p>Место встреч, вкуса<br>и ярких впечатлений.</p><nav aria-label="Навигация в подвале"><a href="{% url 'home' %}#experiences">Развлечения</a><a href="{% url 'home' %}#events">Афиша</a><a href="{% url 'home' %}#banquets">Банкеты</a><a href="{% url 'privacy' %}">Политика ПДн</a></nav></div><div class="container footer__bottom"><span>© Muller Hall, 2026</span><span>Йошкар-Ола · Ленинский проспект, 6</span><a href="#top">Наверх ↑</a></div></footer>
+  <div class="mobile-cta"><a class="button button--ghost" href="tel:+78362513330">Позвонить</a><a class="button" href="{% url 'home' %}#booking">Забронировать</a></div>
+  <script src="{% static 'site/main.js' %}" defer></script>
+  <script src="{% static 'site/menu.js' %}" defer></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{% extends 'operations/order_base.html' %}
+{% block title %}Активные визиты · Müller Hall{% endblock %}
+{% block body %}<section class="page-intro"><h1>Активные визиты</h1><a class="btn btn-light" href="{% url 'order_queue' %}">Приготовление</a></section>
+<div class="order-queue-grid">{% for visit, label in rows %}<article class="panel"><h2>{{ label }}</h2><p>{{ visit.guests }} гостей</p><a class="btn btn-primary" href="{% url 'visit_order' visit.pk %}">Открыть заказ</a></article>{% empty %}<p>Нет доступных визитов на этой странице.</p>{% endfor %}</div>{% include 'operations/_pagination.html' %}{% endblock %}

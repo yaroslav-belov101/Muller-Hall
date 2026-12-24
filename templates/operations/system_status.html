@@ -1,0 +1,27 @@
+{% extends 'operations/base.html' %}
+{% block title %}Состояние системы · Müller Hall{% endblock %}
+{% block body %}
+<header class="work-page-head"><div><h1>Состояние системы</h1><p class="muted">Версия {{ release_version }} · проверки на момент открытия страницы.</p></div><a class="btn btn-light" href="{% url 'system_status' %}">Обновить</a></header>
+<div class="work-kpi-grid">
+  <div class="work-kpi"><span>Готовность приложения</span><strong>{% if ready %}Готово{% else %}Ошибка{% endif %}</strong><small>Проверка БД, кэша и ключа 2FA</small></div>
+  <div class="work-kpi"><span>База данных</span><strong>{{ database }}</strong><small>{% if checks.database %}Доступна{% else %}Недоступна{% endif %}</small></div>
+  <div class="work-kpi"><span>Кэш и ограничения</span><strong>{% if shared_limiter %}Redis{% else %}Локальный{% endif %}</strong><small>{% if checks.cache %}Доступен{% else %}Недоступен{% endif %}</small></div>
+  <div class="work-kpi"><span>Резервная копия</span><strong>{% if backup.present %}{{ backup.age_hours }} ч{% else %}Нет{% endif %}</strong><small>{% if backup.fresh %}Свежая копия{% else %}Нужна новая копия{% endif %}</small></div>
+</div>
+<section class="work-panel">
+<h2>Защита сотрудников</h2>
+<p>Ключ 2FA: {% if mfa_configured %}настроен{% else %}не настроен{% endif %}. Режим: {% if mfa_required %}обязательный{% else %}добровольный{% endif %}.</p>
+{% if enrolled != None %}<p>Активных сотрудников с 2FA: {{ enrolled }}</p>{% endif %}
+<a class="btn btn-light" href="{% url 'staff_security' %}">Защита моего аккаунта</a>
+</section>
+<section class="work-panel"><h2>Проверка резервных копий</h2><p class="muted">Возраст файла сам по себе не подтверждает возможность восстановления. Регулярно выполняйте изолированную проверку копии.</p></section>
+<section class="work-panel">
+<h2>Гостевые письма</h2>
+{% if mail_queue %}<div class="work-kpi-grid">
+  <div class="work-kpi"><span>Ошибки отправки</span><strong>{{ mail_queue.failed }}</strong><small>Сохранённые записи</small></div>
+  <div class="work-kpi"><span>Неизвестный результат</span><strong>{{ mail_queue.uncertain }}</strong><small>Прерванные попытки</small></div>
+  <div class="work-kpi"><span>Разрешённые повторы</span><strong>{{ mail_queue.queued }}</strong><small>Ожидают проверки</small></div>
+</div><p class="muted">Возможны неактуальные записи. Оператор сервера проверяет их командой <code>mail_jobs</code>. Не повторяйте письма без проверки: первое могло быть принято SMTP-сервером.</p>
+{% else %}<p>Состояние почтовых задач недоступно.</p>{% endif %}
+</section>
+{% endblock %}

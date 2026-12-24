@@ -1,0 +1,16 @@
+{% if can_stop or can_bulk_catalog %}
+<form method="post" action="{% url 'staff_menu_bulk' %}" id="menu-bulk" class="menu-bulk-form">
+  {% csrf_token %}<input type="hidden" name="return_to" value="{{ bulk_return }}">
+  <div class="menu-bulk-select"><button class="btn btn-light btn-sm" type="button" data-select-page hidden>Выбрать все на странице</button><span class="muted" data-selection-count aria-live="polite" hidden></span></div>
+  <div class="menu-bulk-fields">
+    <label>Действие с выбранными<select name="action" required>
+      <option value="">Выберите действие</option>
+      {% if can_stop %}<option value="stop">В ручной стоп</option><option value="resume">Снять ручной стоп</option>{% endif %}
+      {% if can_bulk_catalog %}<option value="hide">Скрыть позиции</option><option value="show">Показать позиции</option><option value="move">Перенести в категорию</option>{% endif %}
+    </select></label>
+    {% if can_bulk_catalog %}<label>Категория для переноса<select name="target_section"><option value="">Не выбрана</option>{% for s in sections %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}</select></label>{% endif %}
+  </div>
+  <div class="menu-bulk-actions"><label class="menu-bulk-check"><input type="checkbox" name="confirm_bulk" value="1" required>Подтверждаю действие</label><button class="btn btn-primary" type="submit">Применить к выбранным</button></div>
+  <small class="muted">Отметьте позиции на этой странице. При конфликте версии или нулевом остатке при возврате операция отменяется целиком.</small>
+</form>
+{% endif %}

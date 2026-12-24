@@ -1,0 +1,15 @@
+{% extends 'operations/menu_base.html' %}
+{% block title %}Удалить {{ label }} · Muller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><a class="back-link" href="{{ back_url }}">← Вернуться к списку</a><h1>Удалить {{ label }}?</h1></div></section>
+<section class="panel menu-edit-panel">
+  <h2>{{ object }}</h2>
+  {% if children %}
+    <p class="muted">Этот раздел или категория содержит другие позиции. Сначала перенесите содержимое или просто скройте его с сайта.</p>
+    <a class="btn btn-light" href="{{ back_url }}">Назад</a>
+  {% else %}
+    <p class="muted">Удаление необратимо. Если хотите временно убрать позицию с сайта, лучше отключите её видимость или используйте стоп-лист.</p>
+    <form method="post" class="menu-admin-actions">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><button class="btn menu-danger" type="submit">Да, удалить</button><a href="{{ back_url }}" class="btn btn-light">Отмена</a></form>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+<section class="work-panel" id="team">
+  <div class="work-section-head"><h2>Открытые смены</h2><span class="work-count">{{ shifts|length }}</span></div>
+  <p class="work-section-subtitle">{{ waiter_shifts|length }} официантов в смене · Незакреплённых ресурсов: {{ tables|length }}. Нагрузка по открытым броням рабочей даты, не оценка эффективности.</p>
+  {% for s in shifts %}
+  <article class="work-shift-row">
+    <div class="work-shift-info">
+      <h3>{{ s.employee.get_full_name|default:s.employee.username }}</h3>
+      <p>{{ s.position|default:'Нет действующей должности' }} · {{ s.started_at|date:'d.m.Y H:i' }}</p>
+      {% if s.load %}<div class="staff-load-facts"><span><b>{{ s.load.resources }}</b> ресурсов</span><span><b>{{ s.load.occupied }}</b> занятых</span><span><b>{{ s.load.bookings }}</b> броней</span><span><b>{{ s.load.live }}</b> на обслуживании</span><span><b>{{ s.load.guests }}</b> гостей в полностью закреплённых бронях</span>{% if s.load.split %}<span class="work-warning">Разделённых броней: {{ s.load.split }}</span>{% endif %}</div>{% endif %}
+      {% if s.overdue %}<span class="work-warning">Открыта более 16 часов</span>{% endif %}
+    </div>
+    {% if s.can_close and s.employee_id != request.user.pk %}
+    <form method="post" data-confirm="Закрыть смену и освободить все её назначения?">{% csrf_token %}<input type="hidden" name="shift" value="{{ s.pk }}"><button class="btn btn-light btn-sm" name="action" value="force_close">Закрыть смену</button></form>
+    {% endif %}
+    {% if s.active_assignments or s.position == 'Официант' %}
+    <div class="work-resources">
+      {% for a in s.active_assignments %}
+      <div class="work-assignment">
+        <div><strong>{{ a.table.label }}</strong>{% if not a.table.is_active %}<small class="work-warning">Скрыт на схеме</small>{% endif %}</div>
+        <form method="post">{% csrf_token %}<input type="hidden" name="shift" value="{{ s.pk }}"><input type="hidden" name="table" value="{{ a.table_id }}"><input type="hidden" name="assignment" value="{{ a.pk }}"><button class="btn btn-light btn-sm" name="action" value="release">Снять</button></form>
+        {% if a.table.is_active and waiter_shifts|length > 1 or a.table.is_active and s.position != 'Официант' and waiter_shifts %}
+        <form method="post" class="work-transfer">
+          {% csrf_token %}<input type="hidden" name="assignment" value="{{ a.pk }}"><input type="hidden" name="table" value="{{ a.table_id }}">
+          <select name="shift" required aria-label="Кому передать {{ a.table.label }}"><option value="">Передать официанту…</option>{% for other in waiter_shifts %}{% if other.pk != s.pk %}<option value="{{ other.pk }}">{{ other.employee.get_full_name|default:other.employee.username }}</option>{% endif %}{% endfor %}</select>
+          <button class="btn btn-light btn-sm" name="action" value="transfer">Передать</button>
+        </form>
+        {% endif %}
+      </div>
+      {% empty %}<p class="muted">Назначений нет.</p>{% endfor %}
+      {% if s.position == 'Официант' and tables %}
+      <form method="post" class="work-assign">{% csrf_token %}<input type="hidden" name="shift" value="{{ s.pk }}"><select name="table" required aria-label="Свободный стол для {{ s.employee.username }}"><option value="">Выберите свободный стол</option>{% for t in tables %}<option value="{{ t.pk }}">{{ t.label }}</option>{% endfor %}</select><button class="btn btn-primary" name="action" value="assign">Закрепить</button></form>
+      <details class="work-bulk">
+        <summary>Закрепить несколько столов</summary>
+        <form method="post" class="work-bulk-form">
+          {% csrf_token %}<input type="hidden" name="shift" value="{{ s.pk }}">
+          <fieldset class="work-table-checks"><legend>Выберите столы и зоны</legend>{% for t in tables %}<label><input type="checkbox" name="table" value="{{ t.pk }}"><span>{{ t.label }}</span></label>{% endfor %}</fieldset>
+          <button class="btn btn-primary" name="action" value="assign_many">Закрепить выбранные</button>
+        </form>
+      </details>
+      {% endif %}
+      {% if s.active_assignments %}
+      {% if waiter_shifts|length > 1 or s.position != 'Официант' and waiter_shifts %}
+      <details class="work-bulk">
+        <summary>Передать выбранные столы</summary>
+        <form method="post" data-confirm="Передать выбранные назначения другому официанту?">
+          {% csrf_token %}<input type="hidden" name="source_shift" value="{{ s.pk }}">
+          <fieldset class="work-table-checks"><legend>Столы для передачи</legend>{% for a in s.active_assignments %}<label><input type="checkbox" name="assignment" value="{{ a.pk }}"><span>{{ a.table.label }}</span></label>{% endfor %}</fieldset>
+          <select name="shift" required aria-label="Получатель выбранных столов {{ s.employee.username }}"><option value="">Выберите получателя</option>{% for other in waiter_shifts %}{% if other.pk != s.pk %}<option value="{{ other.pk }}">{{ other.employee.get_full_name|default:other.employee.username }}</option>{% endif %}{% endfor %}</select>
+          <button class="btn btn-light" name="action" value="transfer_selected">Передать выбранные</button>
+        </form>
+      </details>
+      <details class="work-bulk">
+        <summary>Передать все назначения ({{ s.active_assignments|length }})</summary>
+        <form method="post" data-confirm="Передать все перечисленные столы другому официанту?">
+          {% csrf_token %}<input type="hidden" name="source_shift" value="{{ s.pk }}">
+          {% for a in s.active_assignments %}<input type="hidden" name="assignment" value="{{ a.pk }}">{% endfor %}
+          <select name="shift" required aria-label="Получатель всех столов {{ s.employee.username }}"><option value="">Выберите получателя</option>{% for other in waiter_shifts %}{% if other.pk != s.pk %}<option value="{{ other.pk }}">{{ other.employee.get_full_name|default:other.employee.username }}</option>{% endif %}{% endfor %}</select>
+          <button class="btn btn-light" name="action" value="transfer_all">Передать все</button>
+        </form>
+      </details>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </article>
+  {% empty %}<p class="work-empty">Нет открытых смен.</p>{% endfor %}
+  {% if not waiter_shifts %}<p class="muted">Чтобы распределить столы, официант должен открыть смену.</p>{% endif %}
+</section>

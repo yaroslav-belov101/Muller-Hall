@@ -1,0 +1,201 @@
+/* Схема зала. Все стили раздела — только здесь. */
+.hall-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
+.hall-head h1{margin:0 auto 0 0;font:750 28px Manrope,Arial,sans-serif;letter-spacing:-.03em}
+.hall-date,.hall-actions,.hall-tools,.hall-switch{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.hall-date input{width:150px;min-height:36px;padding:4px 8px;border:1px solid}
+.hall-permission-note{font-size:12px;color:var(--muted)}
+
+/* цвет состояния: один и тот же в сводке, на плане и в списке */
+.is-free{--c:#6f8fb3;--bg:#1a2c45}.is-soon{--c:#62b0ff;--bg:#1a3a60}.is-booked{--c:#f3b84e;--bg:#6b481d}
+.is-pending{--c:#b78aff;--bg:#44305f}.is-seated{--c:#55d5a0;--bg:#1b5742}.is-bill{--c:#ff8a8a;--bg:#77333d}
+.hall-summary{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.hall-summary li{display:flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);border-radius:20px;font-size:13px;color:#b4c5dc}
+.hall-summary i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.hall-summary b{color:#fff}
+
+.hall-timebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.hall-timebar>b{min-width:80px;font-size:18px}
+.hall-timebar input[type=range]{flex:1 1 180px;accent-color:#318bf0}
+.hall-timebar input[type=number],.hall-assign input[type=number]{width:92px;min-height:36px;padding:4px 10px;border:1px solid}
+.hall-switch{gap:0}
+.hall-switch button{min-height:36px;padding:0 14px;border:1px solid var(--line);background:none;color:#b4c5dc;font:inherit;cursor:pointer}
+.hall-switch button[aria-pressed=true]{background:#174b8a;color:#fff}
+
+.hall-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.hall-panel{min-width:0}
+.hall-scroll{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#0a1728}
+.hall-canvas{position:relative;width:100%;min-width:620px;aspect-ratio:1000/700;container-type:inline-size;isolation:isolate}
+.hall-hint{margin:8px 2px;font-size:12px;color:var(--muted)}
+
+.hall-table{position:absolute;padding:0;border:0;background:none;color:#fff9ef;font:inherit;cursor:pointer}
+.hall-table-surface{position:absolute;inset:11% 7%;z-index:1;display:grid;place-items:center;border:2px solid #c9dcee;border-radius:8px;
+  background:var(--hall-table-wood,#795033) center/cover;box-shadow:0 5px 12px #000b}
+.hall-table.shape-circle .hall-table-surface{inset:0;margin:auto;height:80%;width:auto;aspect-ratio:1;border-radius:50%}
+.hall-table.shape-diamond .hall-table-surface{inset:13%;transform:rotate(45deg)}
+.hall-table.shape-diamond .hall-table-label{transform:rotate(-45deg)}
+.hall-table.kind-bar .hall-table-surface,.hall-table.kind-service .hall-table-surface{background:#2b3a50;border-color:#7188a5}
+.hall-table-label{display:grid;justify-items:center;gap:2px;font:800 clamp(11px,1.7cqw,18px)/1.05 Manrope,Arial,sans-serif;white-space:pre-line;text-align:center;text-shadow:0 1px 4px #000}
+.hall-table-label i{font:600 clamp(9px,1.1cqw,12px)/1.1 Manrope,Arial,sans-serif;white-space:nowrap}
+.hall-table-label small{padding:1px 5px;border-radius:10px;background:#0a1220d9;font-size:clamp(9px,1.2cqw,12px);text-shadow:none}
+.hall-seat{position:absolute;width:1.2cqw;height:1.4cqw;transform:translate(-50%,-50%);border-radius:4px;background:#9fbbd6}
+:is(.is-soon,.is-booked,.is-pending,.is-seated,.is-bill) .hall-table-surface{border:3px solid var(--c);background:linear-gradient(#0000,#0000),var(--bg);box-shadow:0 0 14px var(--c)}
+.hall-table.is-pending .hall-table-surface{border-style:dashed}
+.hall-table.is-ending{opacity:.65}.hall-table.is-fit .hall-table-surface{outline:3px solid #86cfa8;outline-offset:3px}
+.hall-table.is-dim,.hall-table.inactive{opacity:.25}
+.hall-table:hover{filter:brightness(1.2);z-index:3}
+.hall-table.selected{z-index:4}.hall-table.selected .hall-table-surface{outline:3px solid #fff;outline-offset:3px}
+.hall-table.editable{cursor:grab;touch-action:none;outline:1px dashed #d6a66b88}
+
+.hall-canvas.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));align-content:start;min-width:0;aspect-ratio:auto;padding:12px;container-type:normal}
+.hall-group{grid-column:1/-1;margin:6px 0 0;font-size:14px}
+.hall-card{display:grid;gap:3px;align-content:start;min-height:96px;padding:11px;text-align:left;border:1px solid var(--c,#35516f);border-radius:12px;background:var(--bg,#1a2c45);color:#eef5ff;font:inherit;cursor:pointer}
+.hall-card b{font-size:21px}.hall-card span{font-size:12px;overflow-wrap:anywhere}.hall-card em{font-style:normal;font-weight:800;font-size:13px}
+.hall-card.is-dim{opacity:.35}.hall-card.selected,.hall-card.is-fit{outline:3px solid #fff}
+
+.hall-side{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;margin:0;padding:16px}
+.hall-side h3{margin:0 0 10px;font-size:18px}.hall-side h3:not(:first-child){margin-top:18px}
+.hall-side h4{margin:14px 0 8px;font-size:13px}
+.hall-side .muted{font-size:12px}
+.hall-bookings,.hall-agenda{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.hall-agenda{gap:6px}
+.hall-agenda button{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#12243a;color:#eef5ff;font:inherit;text-align:left;cursor:pointer}
+.hall-agenda span{display:grid;font-size:13px;overflow-wrap:anywhere}.hall-agenda small{color:var(--muted)}
+.hall-agenda em{font-style:normal;font-weight:800;color:#8bc5ff}
+
+.booking-card{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:12px;border:1px solid #304a68;border-radius:12px;background:#12243a}
+.booking-card-head,.booking-guest,.booking-time-block,.booking-facts,.booking-detail-line,.booking-detail-link,.booking-live-state,.hall-selected-heading,.hall-booking-section-title{display:flex;align-items:center;gap:8px}
+.booking-card-head,.hall-selected-heading,.hall-booking-section-title{justify-content:space-between;flex-wrap:wrap}
+.booking-guest>div,.booking-time-block>div{display:grid;min-width:0}
+.booking-guest-name{overflow-wrap:anywhere}
+.booking-avatar,.booking-time-icon,.booking-detail-list i,.booking-facts i{display:none}
+.booking-time-block b{font-size:17px}
+.booking-card small,.booking-facts,.booking-detail-list,.booking-live-state,.booking-note{font-size:12px;color:#9fb4ce}
+.booking-facts{flex-wrap:wrap}.booking-fact{padding:3px 8px;border:1px solid #2a405b;border-radius:7px}
+.booking-detail-list,.booking-notes{display:grid;gap:5px}.booking-detail-link{color:#8bc5ff}
+.booking-live-state.seated{color:#91e4c2}.booking-live-state.bill{color:#ffb0b3}.booking-live-state.waiting{color:#f3d18d}
+.booking-note{padding:7px 9px;border-radius:8px;background:#0c1a2c}.booking-note p{margin:3px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.booking-card-actions,.hall-side-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.booking-card-actions .btn-primary,.booking-card-actions .btn-quiet,.hall-side-actions .btn:first-child{grid-column:1/-1}
+.hall-side-actions{margin-top:14px}
+.hall-availability{padding:4px 9px;border-radius:20px;background:#3a2b17;color:#ffd27c;font-size:12px}.hall-availability.is-free{background:#123a30;color:#83e0bb}
+.hall-shift,.hall-assign,.hall-pad,.hall-form,.hall-editor-empty{display:grid;gap:8px;list-style:none;padding:0}
+.hall-assign,.hall-pad{margin-top:12px}.hall-assign select{width:100%}
+.hall-form label{display:grid;gap:4px;font-size:12px;color:#9fb4ce}.hall-form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hall-form .hall-check{display:flex;align-items:center;gap:8px}
+
+@media(max-width:1100px){.hall-layout{grid-template-columns:minmax(0,1fr)}.hall-side{position:static;max-height:none}}
+@media(max-width:720px){.hall-head h1{width:100%;font-size:23px}.hall-summary{gap:5px}.hall-summary li{padding:4px 8px;font-size:12px}}
+@media print{.sidebar,.topbar,.hall-date,.hall-actions,.hall-timebar,.hall-side,.hall-hint{display:none!important}.hall-layout{display:block}.hall-canvas{min-width:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* v20: календарь и подбор интервалов. Широкая сетка прокручивается внутри панели. */
+.hall-live{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;color:var(--muted);font-size:12px}
+.hall-live [role=status]{overflow-wrap:anywhere}
+.hall-live button{flex-shrink:0}
+.hall-timebar{margin-bottom:8px}
+.hall-search{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:12px;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:#102039}
+.hall-search label{display:grid;gap:4px;min-width:0;font-size:12px;color:#b4c5dc;font-weight:650}
+.hall-search input,.hall-search select{width:100%;min-height:38px;padding:6px 9px;border-radius:8px;border:1px solid #35516f;background:#0c1a2c;color:#eef5ff}
+.hall-search input[type=number]{width:88px}
+.hall-search-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hall-fit-result{width:100%;margin:0;color:#b4c5dc;font-size:13px;font-weight:600;line-height:1.45}
+.hall-fit-label{font-size:12px!important;font-weight:700;color:#9be2bf;overflow-wrap:anywhere}
+.hall-fit-label.is-check,.is-check .hall-fit-label{color:#ffd89b}
+.hall-fit-label.is-dim,.is-dim .hall-fit-label{color:#d1b3b0}
+.hall-card.is-check{outline:2px dashed #e6b76b;outline-offset:1px}
+.hall-table.is-check .hall-table-surface{outline:2px dashed #e6b76b;outline-offset:2px}
+.hall-canvas.timeline{width:max-content;min-width:100%;aspect-ratio:auto;container-type:normal;padding:0}
+.timeline-caption{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:11px 12px;color:#a6bad3;font-size:12px}
+.timeline-grid{width:calc(132px + var(--timeline-width,896px));min-width:100%;position:relative}
+.timeline-header,.timeline-row{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:stretch}
+.timeline-header{background:#102039;border-bottom:1px solid #35516f}
+.timeline-label{position:sticky;left:0;z-index:4;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;padding:9px 10px;background:#12243a;color:#eaf1fa;border:0;border-bottom:1px solid #29415e;border-right:1px solid #35516f;text-align:left;font:inherit;min-width:0}
+.timeline-table{cursor:pointer;min-height:54px}
+.timeline-table b{font-size:14px;overflow-wrap:anywhere}
+.timeline-table small{line-height:1.2;font-size:11px;color:#9fb4ce}
+.timeline-label:focus-visible,.timeline-booking:focus-visible{outline:2px solid #fff;outline-offset:-2px;z-index:5}
+.timeline-row.selected .timeline-label{background:#21426b;box-shadow:inset 3px 0 #8bc5ff}
+.timeline-row.is-fit .timeline-label{box-shadow:inset 3px 0 #55d5a0}
+.timeline-row.is-check .timeline-label{box-shadow:inset 3px 0 #e6b76b}
+.timeline-row.is-dim .timeline-label{background:#102039;color:#a6bad3}
+.timeline-row.is-dim .timeline-track{opacity:.68}
+.timeline-ticks{position:relative;height:34px;background:#102039}
+.timeline-ticks span{position:absolute;top:10px;font-size:11px;font-variant-numeric:tabular-nums;color:#bccbe0;white-space:nowrap;transform:translateX(-20%)}
+.timeline-ticks span:first-child{transform:translateX(4px)}
+.timeline-ticks span.last{transform:translateX(-100%);padding-right:3px}
+.timeline-track{position:relative;min-width:0;min-height:54px;align-self:stretch;border-bottom:1px solid #29415e;
+  background:repeating-linear-gradient(to right,#203853 0,#203853 1px,transparent 1px,transparent var(--hour-width));cursor:crosshair}
+.timeline-row:nth-child(odd) .timeline-track{background-color:#102039}
+.timeline-selection{position:absolute;inset-block:0;pointer-events:none;background:#409eff24;border-inline:1px solid #74b6ff}
+.timeline-now{position:absolute;top:0;bottom:0;width:2px;background:#ff8484;pointer-events:none;z-index:3}
+.timeline-booking{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1px;height:33px;padding:3px 6px;border:1px solid var(--c,#506c8b);border-radius:6px;background:var(--bg,#283c56);color:#fff;font:inherit;text-align:left;overflow:hidden;cursor:pointer;z-index:2;min-width:0}
+.timeline-booking b,.timeline-booking small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.15}
+.timeline-booking small{color:#e0e8f4;font-size:10px}
+.timeline-booking.is-completed{--c:#71859e;--bg:#27384b;opacity:.65}
+.timeline-booking.is-pending{border-style:dashed}
+.timeline-booking:hover{filter:brightness(1.2)}
+.timeline-unknown{color:#ffc97d!important;font-size:11px}
+.hall-live [hidden],.hall-search [hidden],.hall-timebar [hidden],.hall-date [hidden]{display:none!important}
+@media(max-width:1100px){
+  .hall-search{align-items:end}.hall-switch button{min-height:42px}
+  .timeline-booking{touch-action:manipulation}.timeline-table{min-height:54px}
+}
+@media(max-width:720px){
+  .hall-search label{flex:1 1 98px}.hall-search input[type=number]{width:100%}
+  .hall-search-actions{width:100%}.hall-search-actions .btn{min-height:42px}
+  .hall-timebar input[type=range]{flex-basis:130px}
+  .hall-switch{width:100%}.hall-switch button{flex:1;padding:0 8px}
+  .timeline-grid{width:calc(112px + var(--timeline-width,896px))}
+  .timeline-header,.timeline-row{grid-template-columns:112px minmax(0,1fr)}
+}
+@media print{.hall-live,.hall-search{display:none!important}.hall-canvas.timeline{min-width:0;width:100%}.timeline-grid{min-width:0;width:100%}.timeline-label{position:static}.timeline-booking{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.timeline-caption{position:sticky;left:0}
+.timeline-table .hall-fit-label{color:#9be2bf}
+.timeline-row.is-check .timeline-table .hall-fit-label{color:#ffd89b}
+.timeline-row.is-dim .timeline-table .hall-fit-label{color:#d1b3b0}
+/* v31: compact plan and a clearer table inspector */
+.hall-zoom{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;color:var(--muted);font-size:12px}.hall-zoom[hidden]{display:none}.hall-zoom input{width:120px;accent-color:var(--gold)}.hall-zoom output{min-width:42px;font-variant-numeric:tabular-nums}
+.hall-canvas:not(.cards):not(.timeline){width:var(--plan-zoom,85%);min-width:0;margin-inline:auto}.hall-scroll{background-image:radial-gradient(#7693b01c 1px,transparent 1px);background-size:18px 18px}.hall-table-surface{border-radius:11px;box-shadow:0 3px 9px #0008}.hall-table-label{font-size:clamp(8px,1.7cqw,17px)}.hall-table-label i,.hall-table-label small{font-size:clamp(7px,1.15cqw,11px)}
+.hall-selected-heading{padding:16px;margin-bottom:14px;border:1px solid #37516b;border-radius:14px;background:linear-gradient(135deg,#20364e,#101e30);align-items:flex-start}.hall-selected-heading h3{font-size:32px;line-height:1.1;margin:4px 0 8px}.hall-object-kicker{font-size:10px;letter-spacing:.16em;color:#a8bed6;font-weight:800}.hall-selected-heading .muted:empty{display:none}.hall-availability{background:var(--bg,#1a2c45);color:var(--c,#b9d1e8);border:1px solid currentColor;font-weight:700}.hall-empty-bookings{padding:14px;border:1px dashed #38516d;border-radius:12px;color:var(--muted);font-size:13px}.booking-card{padding:14px;border-radius:14px;box-shadow:0 4px 12px #0002}.booking-avatar{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#29445f;color:#cce2f7;font-weight:800}.booking-time-block{padding:9px 10px;background:#0b192a;border-radius:9px}.booking-time-icon{display:block;color:#9bc6f0;font-size:20px}.booking-card-actions:empty,.booking-detail-list:empty{display:none}.hall-card{border-radius:14px;padding:12px;box-shadow:0 4px 10px #0002}.hall-card em{color:var(--c,#b9d1e8)}
+@media(min-width:1101px){.hall-layout{grid-template-columns:minmax(0,1fr) minmax(290px,340px)}}
+@media(max-width:720px){.hall-canvas:not(.cards):not(.timeline){min-width:calc(560px * .85);margin-inline:0}.hall-zoom input{width:100px}}
+@media print{.hall-zoom{display:none}.hall-canvas:not(.cards):not(.timeline){width:100%;min-width:0}}
+@media(max-width:720px){.hall-canvas:not(.cards):not(.timeline){width:var(--plan-zoom,85%);min-width:0}.hall-scroll{min-width:0}}
+/* v32: Highlight personal assignments without replacing booking status colors. */
+.hall-card.my-table{border-left:4px solid #65d8aa}.hall-my-label,.hall-my-info{color:#65d8aa;font-weight:700}.hall-table.my-table:not(.editable)::after{content:"";position:absolute;z-index:5;right:5%;top:5%;width:clamp(7px,1.3cqw,13px);aspect-ratio:1;border:2px solid #0b2530;border-radius:50%;background:#65d8aa;box-shadow:0 0 0 2px #c0f5dd}.hall-my-info{border:1px solid #347e64;padding:8px 10px;border-radius:8px;background:#1a3b31;color:#a6f2cf}
+/* v39: состояние выбранного интервала, таймер факта, поиск и удобная прокрутка. */
+.is-unknown{--c:#ffd18b;--bg:#493a2e}
+.hall-table.is-unknown .hall-table-surface{border:3px dashed var(--c);background:var(--bg)}
+.hall-live [data-sync]{display:flex;align-items:center;gap:7px}
+.hall-live [data-sync]::before{content:"";width:8px;height:8px;border-radius:50%;background:#65d8aa;flex:none}
+.hall-live [data-sync=stale]{color:#ffb1a2}.hall-live [data-sync=stale]::before{background:#ff917f}
+.hall-live [data-sync=paused]{color:#ffd18b}.hall-live [data-sync=paused]::before{background:#ffd18b}
+.hall-view-options{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.hall-view-options[hidden],.hall-view-options [hidden]{display:none!important}
+.hall-view-options input[type=search],.hall-view-options select{padding:9px 10px;min-height:40px;min-width:0;max-width:100%;border:1px solid #35516f;border-radius:8px;background:#102039;color:#eef5ff}
+.hall-view-options label{display:flex;align-items:center;gap:6px;color:#b4c5dc;font-size:13px}
+.hall-view-options input[type=checkbox]{accent-color:#65d8aa}
+.hall-card{min-height:120px;gap:6px}.hall-card>em{font-size:13px;line-height:1.35}
+.hall-card .hall-actual,.hall-inspector-facts .hall-actual,.timeline-table .hall-actual{color:#9eebcd;font-weight:650}
+.hall-next{color:#c3d9f4}.hall-uncertain{color:#ffd18b}
+.hall-inspector-facts{display:grid;gap:7px;margin:0 0 14px;font-size:13px}
+.hall-inspector-facts:empty{display:none}
+.hall-inspector-facts>span{padding:8px 10px;border:1px solid #344d68;border-radius:8px;background:#12243a}
+.hall-no-results{grid-column:1/-1;padding:16px;color:#a6bad3}
+.hall-scroll.timeline-scroll{max-height:min(72vh,820px);overscroll-behavior:contain}
+.timeline-header{position:sticky;top:0;z-index:6}.timeline-header .timeline-label{z-index:7}
+.hall-zoom button{min-width:35px}.hall-zoom input{max-width:120px}
+.hall-canvas:not(.cards):not(.timeline){margin-inline:0}
+@media(min-width:721px){.hall-canvas:not(.cards):not(.timeline){margin-inline:auto}}
+@media(max-width:720px){
+  .hall-view-options input[type=search],.hall-view-options select{flex:1 1 135px;width:100%}
+  .hall-zoom{gap:6px}.hall-zoom input{width:80px}.hall-zoom button{min-height:40px}
+  .hall-canvas.cards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;padding:8px}
+  .hall-card{padding:12px;min-height:132px}
+  .hall-scroll.timeline-scroll{max-height:65vh}
+}
+@media print{.hall-view-options{display:none!important}.hall-scroll.timeline-scroll{max-height:none;overflow:visible}.timeline-header{position:static}.hall-canvas:not(.cards):not(.timeline){width:100%;margin-inline:0}}
+.hall-scroll.plan-scroll{max-height:min(78vh,900px);overscroll-behavior:contain}
+.hall-canvas.snapshot-stale .hall-actual{color:#ffd18b}
+@media print{.hall-scroll.plan-scroll{max-height:none;overflow:visible}}
+.hall-summary-context{margin:0 0 7px;font-size:12px;color:#a6bad3}

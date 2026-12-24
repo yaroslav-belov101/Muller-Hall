@@ -1,0 +1,6 @@
+{% if stock_access %}
+  {% if item.stock_quantity == None %}<small class="stock-label">Остаток не учитывается</small>
+  {% elif item.stock_state == 'empty' %}<small class="stock-label stock-empty">0 порций · нет в наличии</small>
+  {% elif item.stock_state == 'low' %}<small class="stock-label stock-low">{{ item.stock_quantity }} порц. · мало</small>
+  {% else %}<small class="stock-label">{{ item.stock_quantity }} порц.</small>{% endif %}
+{% endif %}

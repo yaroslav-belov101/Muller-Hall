@@ -1,0 +1,20 @@
+{% if invitation and key not in site.disabled %}<article><h3>{{ invitation.title }}</h3>{% for step in invitation.plan %}<p>{{ step.label }}</p>{% endfor %}
+<form method="post">{% include "member/token.html" %}<input type="hidden" name="token" value="{{ invitation.token }}">
+<label>Ваше имя для организатора<input required name="name" maxlength="60" value="{{ m.name }}"></label>
+<label>Ответ<select name="answer"><option value="yes">Приду</option><option value="no">Не смогу</option></select></label>
+<label>Пожелания или другое время<input name="wishes" maxlength="300"></label>
+<label><input name="share" type="checkbox"> Передать организатору копию моей корзины с пожеланиями</label><button name="action" value="rsvp">Ответить</button></form></article>{% endif %}
+{% for plan in plans %}<article><small>МОЙ ПЛАН · {{ plan.people }} ЧЕЛ.</small><h3>{{ plan.title }}</h3>
+{% for step in plan.plan %}<p>{{ step.label }} <a href="/?{{ step.query }}#booking">Проверить и забронировать →</a></p>{% endfor %}
+<label>Ссылка для гостей с кабинетом<input readonly value="{{ plan.invite }}"></label>
+<button type="button" class="invite" data-invite="{{ plan.invite }}">Поделиться приглашением</button>
+<h4>Ответы и блюда компании</h4>{% for guest in plan.companion_set.all %}<p>{{ guest.name }} · {{ guest.accepted|yesno:"Придёт,Не сможет" }} · {{ guest.wishes }}</p>
+{% for item in guest.basket.values %}<p>{{ item.name }} × {{ item.qty }} · {{ item.price }} ₽/шт. {{ item.modifier }}</p>{% endfor %}{% empty %}Пока нет ответов{% endfor %}
+<form method="post">{% include "member/token.html" %}<input type="hidden" name="token" value="{{ plan.token }}"><input type="hidden" name="plan" value="{{ plan.pk }}"><button name="action" value="merge">Собрать блюда в корзину без дублей</button> <button name="action" class="sub" value="rotate">Заменить ссылку</button><button name="action" class="sub" value="remove_plan">Удалить план</button></form></article>{% endfor %}
+{% for guest in joined %}<article><a href="?join={{ guest.evening.token }}">{{ guest.evening.title }} · изменить ответ</a></article>{% endfor %}
+{% if key not in site.disabled %}<article><h3>Спланировать вечер</h3><p>План не резервирует места. Забронируйте каждую услугу после сохранения. Укажите начало с шагом в 30 минут. Ночные часы относятся к концу рабочего дня.</p>
+<form method="post">{% include "member/token.html" %}<label>Название<input name="title" maxlength="80" placeholder="Вечер с друзьями" required></label>
+<div class="fields"><label>Дата<input name="date" type="date" required></label><label>Всего гостей, включая вас<input name="people" type="number" value="4" min="1" max="30" required></label></div>
+{% for i in "0123" %}<div class="fields"><label>Услуга {{ forloop.counter }}<select name="service{{ i }}"><option value="">Не выбрана</option>{% for k,t in services.items %}<option value="{{ k }}">{{ t }}</option>{% endfor %}</select></label>
+<label>Начало<input type="time" step="1800" name="time{{ i }}"></label><label>Длительность<select name="duration{{ i }}">{% for n,t in durations %}<option value="{{ n }}" {% if n == 60 %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label></div>{% endfor %}<button name="action" value="plan">Сохранить план</button></form></article>
+{% endif %}

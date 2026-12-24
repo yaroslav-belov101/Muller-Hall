@@ -1,0 +1,8 @@
+{% extends 'operations/order_base.html' %}
+{% block title %}Аналитика блюд · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro"><div><a class="back-link" href="{% url 'order_history' %}">← Внутренние заказы</a><h1>Востребованность блюд</h1><p class="muted">Только поданные позиции закрытых заказов. Суммы — внутренние начисления, не выручка.</p></div></section>
+<section class="panel"><form method="get" class="order-history-filter"><label>С<input type="date" name="start" value="{{ start|date:'Y-m-d' }}" required></label><label>По<input type="date" name="end" value="{{ end|date:'Y-m-d' }}" required></label><button class="btn btn-primary" type="submit">Показать</button></form>{% if error %}<p class="alert alert-error">{{ error }}</p>{% endif %}</section>
+<div class="order-metrics order-metrics-report"><div><small>Закрытые заказы</small><strong>{{ counts.closed }}</strong></div><div><small>Подано порций</small><strong>{{ totals.portions }}</strong></div><div><small>Внутренние суммы</small><strong>{{ totals.amount|floatformat:2 }} ₽</strong></div><div><small>Отменённых / открытых</small><strong>{{ counts.void }} / {{ counts.open }}</strong></div></div>
+<section class="panel"><h2>Первые 50 позиций по количеству порций</h2>{% for item in top %}<div class="order-history-row order-report-row"><div><strong>{{ item.item_name }}</strong><small>Позиция №{{ item.menu_item_ref }}</small></div><div><small>Порций</small><strong>{{ item.portions }}</strong></div><div><small>Сумма</small><strong>{{ item.amount|floatformat:2 }} ₽</strong></div></div>{% empty %}<p class="empty">Нет завершённых заказов за период.</p>{% endfor %}</section>
+{% endblock %}

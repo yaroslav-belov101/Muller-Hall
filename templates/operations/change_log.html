@@ -1,0 +1,30 @@
+{% extends 'operations/base.html' %}
+{% block title %}Журнал изменений · Muller Hall{% endblock %}
+{% block page_heading %}Журнал изменений{% endblock %}
+{% block body %}
+<section class="page-intro"><div><p class="eyebrow">ПРОЗРАЧНОСТЬ РАБОТЫ</p><h1>Журнал изменений</h1><p class="muted">Кто, когда и что изменил в заявках, меню и схеме зала. Записи не редактируются через интерфейс.</p></div></section>
+<section class="panel">
+  <form method="get" class="filters">
+    <input type="search" name="q" value="{{ query }}" placeholder="Сотрудник, заявка или действие" aria-label="Поиск по журналу">
+    <select name="action"><option value="">Все действия</option>{% for value,label in actions %}<option value="{{ value }}" {% if action_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <button class="btn btn-primary" type="submit">Найти</button>
+    <a class="btn btn-light" href="{% url 'change_log' %}">Сбросить</a>
+  </form>
+  <div class="activity-list audit-list">
+    {% for entry in page %}
+      <article class="activity-item audit-entry">
+        <span class="activity-dot"></span>
+        <div class="activity-copy">
+          <strong>{{ entry.summary }}</strong>
+          <p>{{ entry.actor|default:"Посетитель сайта" }} · {{ entry.get_action_display }}{% if entry.request %} · <a class="btn btn-light btn-sm" href="{% url 'request_detail' entry.request_id %}">Заявка №{{ entry.request_id }}{% if entry.request.name %} — {{ entry.request.name }}{% endif %}</a>{% endif %}</p>
+          {% if entry.changes %}<ul class="change-details">{% for field, values in entry.changes.items %}<li><b>{{ field }}:</b> <span class="old-value">{{ values.было }}</span> <span class="change-arrow">→</span> <span class="new-value">{{ values.стало }}</span></li>{% endfor %}</ul>{% endif %}
+          {% if entry.ip_address %}<small class="ip-meta">IP: {{ entry.ip_address }}</small>{% endif %}
+        </div>
+        <time>{{ entry.created_at|date:'d.m.Y' }}<br>{{ entry.created_at|date:'H:i:s' }}</time>
+      </article>
+    {% empty %}<p class="empty">По заданным условиям записей не найдено.</p>{% endfor %}
+  </div>
+  <p class="result-count">Записей: <b>{{ total }}</b></p>
+  {% include 'operations/_pagination.html' %}
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+@import url('../fonts/type.css');
+body.mh{margin:0;background:#f6f3eb}
+.mh{--ink:#163c32;--line:#deded3;color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+.mh *{box-sizing:border-box;scroll-margin-top:16px}
+.mh header,.mh main{width:min(1120px,94%);margin:auto}
+.mh header,.mh nav,.mh .row,.mh .intro{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mh header{padding:20px 0;border-bottom:1px solid var(--line)}
+.mh .brand{margin-right:auto;font:bold 20px Georgia;letter-spacing:1px;text-decoration:none}
+.mh .intro{padding:34px 0 16px}
+.mh .intro img{border-radius:50%;object-fit:cover}
+.mh nav{gap:20px;padding:8px 0 20px}
+.mh a{color:inherit;text-underline-offset:4px}
+.mh h1,.mh h2,.mh h3{font:normal clamp(30px,5vw,52px)/1.12 Georgia,serif;margin:6px 0}
+.mh h2{font-size:30px;margin:26px 0 15px}
+.mh h3{font-size:24px;margin-top:16px}
+.mh small{font-size:12px;letter-spacing:1.6px;font-weight:650}
+.mh article,.mh .notice{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,30px);margin:0 0 16px}
+.mh .notice{background:#ffe5bd;margin-top:14px}
+.mh .card{background:linear-gradient(125deg,#12362f,#28564a);color:#fff3d8;border:0;margin-top:22px}
+.mh .card h2{font-size:40px}
+.mh p,.mh footer{font-size:15px;opacity:.88}
+.mh footer{padding:40px 0}
+.mh .row{justify-content:space-between}
+.mh .columns,.mh .welcome{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:30px}
+.mh .welcome{margin:5vh auto;grid-template-columns:1fr 1fr;border-radius:26px;overflow:hidden;background:white;gap:0}
+.mh .welcome article{margin:0;border:0;padding:clamp(22px,5vw,64px)}
+.mh .photo{background:url(/static/photos/muller-hall-exterior.webp) center/cover}
+.mh label{display:block;font-size:14px;margin:12px 0}
+.mh input:not([type=checkbox]),.mh textarea,.mh select{width:100%;margin:5px 0;padding:12px;font:inherit;font-size:16px;color:#183c32;background:#faf9f6;border:1px solid #c9cfc5;border-radius:10px}
+.mh input[type=checkbox]{accent-color:#153e32;width:17px;height:17px;vertical-align:middle}
+.mh button,.mh .solid{display:inline-block;border:0;color:white;background:var(--ink);font:600 14px/1.4 system-ui;padding:13px 18px;border-radius:12px;cursor:pointer;text-decoration:none;margin:5px 0}
+.mh button[hidden]{display:none}
+.mh button.sub{background:#edf1eb;color:var(--ink)}
+.mh button:hover,.mh .solid:hover{background:#905324;color:white}
+.mh summary{cursor:pointer;padding:15px 0;font-weight:600}
+.mh .errorlist{color:#932110}
+.mh.desk{background:#f6f3eb;border-radius:18px;padding:20px}
+@media(max-width:760px){.mh .columns,.mh .welcome{grid-template-columns:100%;gap:0}.mh .photo{height:160px}.mh header,.mh nav{font-size:14px;gap:10px}.mh .brand{font-size:15px}.mh header .solid{font-size:12px;padding:10px}.mh .welcome{margin:20px auto}.mh .intro{padding-top:20px}.mh aside{grid-row:1;display:contents}.mh .columns{display:flex;flex-direction:column}.mh .card{order:-1;padding:16px}.mh .card p{margin:5px 0}.mh .card h2{font-size:28px;margin:5px 0}}
+@media(max-width:520px){.mh .intro{flex-wrap:nowrap;gap:10px}.mh .intro img{width:42px;height:42px}.mh h1{font-size:26px}}

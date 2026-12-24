@@ -1,0 +1,40 @@
+{% extends 'operations/menu_base.html' %}
+{% block title %}Остаток · {{ item.name }} · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro menu-admin-intro"><div><a class="back-link" href="{% url 'staff_menu' %}">← Меню и стоп-лист</a><h1>{{ item.name }}</h1><p class="muted">{{ item.section }}</p></div><a class="btn btn-light" href="{% url 'workspace' %}">Рабочее место</a></section>
+<div class="menu-metrics">
+  <div class="menu-metric"><span>Остаток порций</span><strong>{{ item.stock_quantity|default_if_none:"—" }}</strong></div>
+  <div class="menu-metric"><span>Порог малого остатка</span><strong>{{ item.stock_threshold|default_if_none:"—" }}</strong></div>
+  <div class="menu-metric"><span>Ручной стоп</span><strong>{% if item.is_stopped %}Да{% else %}Нет{% endif %}</strong></div>
+  <div class="menu-metric"><span>Гостевое меню</span><strong>{% if not item.published %}Скрыто{% elif item.effective_stopped %}Нет в наличии{% else %}Доступно{% endif %}</strong></div>
+</div>
+{% if errors %}<div class="alert alert-error" role="alert">{% for error in errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+<div class="menu-stock-grid">
+  {% if item.stock_quantity == None %}
+  <section class="panel"><h2>Учёт не включён</h2><p class="muted">Неизвестный остаток не равен нулю. Пока позиция работает по ручному стоп-листу.</p>
+    {% if can_configure %}<form method="post" class="menu-stock-form">{% csrf_token %}<input type="hidden" name="version" value="{{ item.updated_at.isoformat }}"><input type="hidden" name="action" value="enable">
+    <label>Начальный остаток, порций<input name="quantity" type="number" min="0" max="1000000" step="1" required></label>
+    <label>Порог малого остатка<input name="threshold" type="number" min="0" max="1000000" step="1" value="3" required></label>
+    <button class="btn btn-primary" type="submit">Включить учёт</button></form>
+    {% else %}<p>Обратитесь к администратору, чтобы включить учёт.</p>{% endif %}
+  </section>
+  {% else %}
+  <section class="panel"><h2>Движение порций</h2><p class="muted">Пополнение прибавляет порции, списание вычитает, инвентаризация задаёт фактический остаток.</p>
+    <form method="post" class="menu-stock-form">{% csrf_token %}<input type="hidden" name="version" value="{{ item.updated_at.isoformat }}">
+    <label>Операция<select name="action" required><option value="receive">Пополнение</option><option value="consume">Списание</option><option value="count">Инвентаризация</option></select></label>
+    <label>Количество порций<input name="quantity" type="number" min="0" max="1000000" step="1" required></label>
+    <button class="btn btn-primary" type="submit">Провести операцию</button></form>
+    {% if item.stock_quantity %}<form method="post" data-confirm="Списать одну порцию?">{% csrf_token %}<input type="hidden" name="version" value="{{ item.updated_at.isoformat }}"><input type="hidden" name="action" value="consume"><button class="btn btn-light" name="quantity" value="1">Списать 1 порцию</button></form>{% endif %}
+    {% if item.stock_state == 'empty' %}<p class="stock-label stock-empty">Нулевой остаток блокирует выдачу позиции в гостевом меню.</p>{% elif item.stock_state == 'low' %}<p class="stock-label stock-low">Остаток достиг порога — требуется проверка пополнения.</p>{% endif %}
+  </section>
+  {% if can_configure %}<section class="panel"><h2>Настройки учёта</h2>
+    <form method="post" class="menu-stock-form">{% csrf_token %}<input type="hidden" name="version" value="{{ item.updated_at.isoformat }}"><input type="hidden" name="action" value="threshold">
+    <label>Порог предупреждения<input type="number" name="threshold" min="0" max="1000000" step="1" value="{{ item.stock_threshold }}" required></label><button class="btn btn-light" type="submit">Сохранить порог</button></form>
+    <details class="menu-stock-disable"><summary>Отключить учёт</summary><p class="muted">Остаток станет неизвестным. Если ручной стоп не включён, позиция может снова стать доступной. История сохранится.</p>
+    <form method="post" class="menu-stock-form">{% csrf_token %}<input type="hidden" name="version" value="{{ item.updated_at.isoformat }}"><input type="hidden" name="action" value="disable"><label class="menu-bulk-check"><input type="checkbox" name="confirm_disable" value="1" required>Подтверждаю отключение</label><button class="btn btn-light" type="submit">Отключить</button></form></details>
+  </section>{% endif %}
+  {% endif %}
+</div>
+<section class="panel menu-history-panel"><h2>История остатков и ручного стопа</h2>{% include 'operations/_menu_events.html' %}</section>
+<p class="muted">Ручной учёт порций не связан с заказами, кассой или ингредиентами. Пополнение не снимает ручной стоп автоматически.</p>
+{% endblock %}

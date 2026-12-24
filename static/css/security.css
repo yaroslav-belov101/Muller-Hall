@@ -1,0 +1,7 @@
+.security-card { max-width: 560px; }
+.security-key { display:grid; gap:8px; padding:14px; background:#101217; border:1px solid #393c43; border-radius:8px; }
+.security-key label { color:#b8aa9a; font-size:13px; }
+.security-key input { width:100%; min-width:0; border:1px solid #51535b; background:#17191f; color:#f4ecdf; border-radius:6px; padding:10px; font: 14px/1.5 monospace; }
+.security-codes { list-style:none; margin:18px 0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.security-codes li { background:#101217; border:1px solid #393c43; border-radius:6px; padding:10px; font: 13px/1.4 monospace; overflow-wrap:anywhere; }
+@media(max-width:500px){.security-codes{grid-template-columns:1fr}}

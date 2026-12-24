@@ -1,0 +1,15 @@
+{% extends 'operations/order_base.html' %}
+{% block title %}Очередь приготовления · Müller Hall{% endblock %}
+{% block body %}
+<section class="page-intro order-page-intro"><div><a class="back-link" href="{% url 'workspace' %}">← Рабочее место</a><h1>Очередь приготовления</h1><p class="muted">Отправленные блюда в порядке поступления.</p></div><a class="btn btn-light" href="{% url 'order_queue' %}">Обновить</a><a class="btn btn-light" href="{% url 'active_orders' %}">Активные визиты</a></section>
+<div class="order-queue-grid">
+{% for row in page %}
+<article class="panel order-queue-card" id="line-{{ row.pk }}" data-line="{{ row.pk }}">
+  <div class="order-section-head"><div><small class="muted">Заказ №{{ row.order_id }}</small><h2>{{ row.order.table_label }}</h2></div><span class="order-status order-{{ row.state }}">{{ row.get_state_display }}</span></div>
+  <h3>{{ row.item_name }}{% if row.kitchen_note %} · {{ row.kitchen_note }}{% endif %}</h3><div class="order-queue-meta"><strong>{{ row.quantity }} порц.</strong><small>{{ row.sent_at|date:"d.m H:i" }} · <span data-sent="{{ row.sent_at|date:'U' }}">{{ row.sent_at|timesince }}</span></small></div>
+  {% if row.state == 'queued' or row.state == 'preparing' %}<form method="post" action="{% url 'order_prepare' row.pk %}">{% csrf_token %}<input type="hidden" name="revision" value="{{ row.order.revision }}">{% if row.state == 'queued' %}<button class="btn btn-primary" name="action" value="prepare">Начать приготовление</button>{% else %}<button class="btn btn-primary" name="action" value="ready">Отметить готовым</button>{% endif %}</form>{% else %}<p class="muted">Ожидает подачи официантом.</p>{% endif %}
+</article>
+{% empty %}<section class="panel"><h2>Очередь пуста</h2><p class="muted">Отправленные позиции появятся здесь.</p></section>{% endfor %}
+</div>
+{% include 'operations/_pagination.html' %}
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'operations/base.html' %}
+{% load static %}
+{% block title %}Помесячная аналитика · Müller Hall{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/analytics.css' %}?v=41">{% endblock %}
+{% block body %}
+<section class="page-intro analytics-intro">
+  <div><h1>Помесячная аналитика</h1><p class="muted">История заведения: текущие записи и сохранённые архивные итоги.</p></div>
+  {% if report %}<a class="btn btn-primary" href="{% url 'analytics_monthly_export' %}?month_from={{ filter_from }}&month_to={{ filter_to }}&service={{ filter_service|urlencode }}">Скачать CSV</a>{% endif %}
+</section>
+<nav class="analytics-tabs" aria-label="Виды аналитики">
+  <a href="{% url 'analytics' %}">Оперативный отчёт</a>
+  <a href="{% url 'analytics_monthly' %}" aria-current="page">Помесячный отчёт</a>
+  <a href="{% url 'analytics_management' %}">Сравнение и загрузка</a>
+<a href="{% url 'analytics_forecast' %}">Прогноз</a></nav>
+<section class="panel analytics-filter">
+  <form method="get" class="analytics-form">
+    <label>С месяца<input type="month" placeholder="ГГГГ-ММ" pattern="[0-9]{4}-[0-9]{2}" title="ГГГГ-ММ" name="month_from" min="2000-01" max="{{ current_month }}" required value="{{ filter_from }}"></label>
+    <label>По месяц включительно<input type="month" placeholder="ГГГГ-ММ" pattern="[0-9]{4}-[0-9]{2}" title="ГГГГ-ММ" name="month_to" min="2000-01" max="{{ current_month }}" required value="{{ filter_to }}"></label>
+    <label>Услуга<select name="service"><option value="">Все услуги</option>{% for key, name in service_choices %}<option value="{{ key }}" {% if key == filter_service %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <button class="btn btn-primary" type="submit">Показать</button>
+  </form>
+  <div class="analytics-presets"><a class="btn btn-light btn-sm" href="?service={{ filter_service|urlencode }}">Последние 12 месяцев</a><span class="muted">До 36 месяцев за один отчёт.</span></div>
+  {% if error %}<p role="alert" class="alert alert-error">{{ error }}</p>{% endif %}
+</section>
+{% if report %}
+  {% if report.includes_current %}<p class="analytics-warning">Текущий месяц ещё не завершён: бронирования могут включать будущие даты этого месяца.</p>{% endif %}
+  <div class="analytics-kpis">
+    <article class="analytics-kpi"><span>Бронирования</span><strong>{{ report.totals.bookings }}</strong><small>Без записей гостей без брони</small></article>
+    <article class="analytics-kpi"><span>Завершённые визиты</span><strong>{{ report.totals.completed }}</strong><small>Включая гостей без брони</small></article>
+    <article class="analytics-kpi"><span>Гостей по завершённым записям</span><strong>{{ report.totals.guests }}</strong><small>Указанное в заявках количество</small></article>
+    <article class="analytics-kpi"><span>Отменённые бронирования</span><strong>{{ report.totals.cancelled }}</strong><small>{% if report.totals.cancel_rate is not None %}{{ report.totals.cancel_rate|floatformat:1 }}% всех бронирований{% else %}Нет бронирований{% endif %}</small></article>
+    <article class="analytics-kpi"><span>Завершённые без брони</span><strong>{{ report.totals.walkins }}</strong><small>Часть завершённых визитов</small></article>
+    <article class="analytics-kpi"><span>Записей в архиве</span><strong>{{ report.totals.archived }}</strong><small>В текущей базе: {{ report.totals.live }} · всего: {{ report.totals.records }}</small></article>
+  </div>
+  <section class="panel">
+    <div class="panel-heading analytics-heading"><div><h2>Динамика по месяцам</h2><p class="muted">{{ report.months|length }} мес. · все статусы</p></div><div class="chart-legend"><span><i class="legend-bookings"></i> Бронирования</span><span><i class="legend-completed"></i> Завершённые визиты</span></div></div>
+    {% if report.totals.bookings or report.totals.completed %}
+      <div class="analytics-chart-scroll" tabindex="0" role="region" aria-label="Диаграмма по месяцам">
+        <div class="analytics-chart monthly-chart" aria-hidden="true">
+        {% for row in report.months %}<div class="chart-column">
+          <div class="chart-bars"><div class="chart-bar-track"><div class="chart-bar legend-bookings" style="height:{{ row.bookings_bar }}%"><span>{{ row.bookings }}</span></div></div><div class="chart-bar-track"><div class="chart-bar legend-completed" style="height:{{ row.completed_bar }}%"><span>{{ row.completed }}</span></div></div></div>
+          <span class="chart-label">{{ row.month|date:"m.Y" }}{% if row.partial %}*{% endif %}</span>
+        </div>{% endfor %}
+        </div>
+      </div>
+      {% if report.includes_current %}<p class="muted analytics-note">* Текущий, неполный месяц.</p>{% endif %}
+    {% else %}<p class="analytics-empty">За этот период нет бронирований и завершённых визитов.</p>{% endif %}
+    <div class="analytics-table-scroll monthly-table" tabindex="0" role="region" aria-label="Помесячные показатели">
+      <table class="analytics-table">
+        <thead><tr><th scope="col">Месяц</th><th scope="col">Брони</th><th scope="col">Визиты</th><th scope="col">Гости</th><th scope="col">Отмены</th><th scope="col">Неявки</th><th scope="col">Вид отмены неизвестен</th><th scope="col">Без брони</th><th scope="col">В базе</th><th scope="col">В архиве</th></tr></thead>
+        <tbody>{% for row in report.months %}<tr><th scope="row">{{ row.month|date:"m.Y" }}{% if row.partial %}*{% endif %}</th><td>{{ row.bookings }}</td><td>{{ row.completed }}</td><td>{{ row.guests }}</td><td>{{ row.cancelled }}</td><td>{{ row.no_show }}</td><td>{{ row.unknown_cancel }}</td><td>{{ row.walkins }}</td><td>{{ row.live }}</td><td>{{ row.archived }}</td></tr>{% endfor %}</tbody>
+        <tfoot><tr><th scope="row">Итого</th><td>{{ report.totals.bookings }}</td><td>{{ report.totals.completed }}</td><td>{{ report.totals.guests }}</td><td>{{ report.totals.cancelled }}</td><td>{{ report.cancellation_totals.no_show }}</td><td>{{ report.cancellation_totals.unknown_cancel }}</td><td>{{ report.totals.walkins }}</td><td>{{ report.totals.live }}</td><td>{{ report.totals.archived }}</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><h2>По услугам</h2></div>
+    <div class="analytics-table-scroll" tabindex="0" role="region" aria-label="Показатели по услугам"><table class="analytics-table">
+      <thead><tr><th scope="col">Услуга</th><th scope="col">Брони</th><th scope="col">Визиты</th><th scope="col">Гости</th><th scope="col">Отмены</th><th scope="col">Неявки</th><th scope="col">Вид отмены неизвестен</th><th scope="col">Без брони</th><th scope="col">В архиве</th></tr></thead>
+      <tbody>{% for row in report.services %}<tr><th scope="row">{{ row.name }}</th><td>{{ row.bookings }}</td><td>{{ row.completed }}</td><td>{{ row.guests }}</td><td>{{ row.cancelled }}</td><td>{{ row.no_show }}</td><td>{{ row.unknown_cancel }}</td><td>{{ row.walkins }}</td><td>{{ row.archived }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="panel monthly-method">
+    <h2>Как читать отчёт</h2>
+    <ul class="muted">
+      <li>Запись учитывается один раз, по месяцу визита; если даты визита нет — по календарному месяцу создания.</li>
+      <li>Архив содержит только агрегаты очистки: нет имён, телефонов, email и идентификаторов гостей. Не публикуйте малые группы без дополнительного укрупнения.</li>
+      <li>Неявки — только явные отметки сотрудников (часть отмен); отмены без классификации не считаются неявками. По ссылке отменено: {{ report.cancellation_totals.guest_cancel }}; сотрудниками без отметки неявки: {{ report.cancellation_totals.staff_cancel }}.</li>
+      <li>Дневную загрузку, интервалы занятости, CRM, выручку и работу отдельных сотрудников из архивных итогов восстановить нельзя.</li>
+      <li>Данные, удалённые до внедрения архива или вручную в обход очистки, не восстанавливаются.</li>
+    </ul>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+<section id="club"><h2>Клубная карта</h2><article class="card"><small>MÜLLER CLUB</small>
+<h2>{{ m.name|default:"Карта гостя" }}</h2>
+{% if club.rules.points_enabled %}<p>Баллы · {{ club.balance }}{% if club.rate %} · Кешбэк {{ club.rate }}%{% endif %}</p>
+{% if local_demo %}<details><summary>Подарки и друзья</summary><p>В деморежиме за оплаченный визит в день рождения начислим 100 баллов один раз в год. За первый оплаченный визит приглашённого друга каждому по 50 баллов.</p>
+<label>Код для нового гостя на 30 дней<input readonly value="{{ invite_code }}"></label>
+{% if not m.invited_by_id and not ledger %}<form method="post">{% csrf_token %}<label>Код от друга<input name="invite" required maxlength="200"></label><button class="sub" name="action" value="invite">Применить код друга</button></form>{% endif %}</details>{% endif %}{% if club.left %}<p>До подарка {{ club.gift }} баллов осталось оплат · {{ club.left }}</p>{% endif %}{% endif %}<details id="club-card"><summary>Показать QR-код карты</summary><img alt="Карта гостя" style="width:100%;max-width:320px" data-src="/my/card/"><noscript><a href="/my/card/">Открыть QR-код</a></noscript><p>Покажите администратору. Код действует 5 минут.</p><button class="sub" type="button" id="renew-card">Обновить код</button></details>{% if club.rules.points_enabled %}<details><summary>История баллов</summary>{% for bonus in m.bonuses.all %}<p>{{ bonus.reason }} · +{{ bonus.points }}</p>{% endfor %}{% for r in ledger %}<p>{{ r.created|date:"d.m.Y" }} · Оплата {{ r.paid }},{{ r.kopecks|stringformat:"02d" }} ₽ · +{{ r.earned }} / −{{ r.spent }}{% if r.gift %} · включая подарок {{ r.gift }}{% endif %}</p>{% empty %}Пока нет операций{% endfor %}{% for reward in rewards %}{% if reward.points %}<p>{{ reward.promo.code }} · +{{ reward.points }}</p>{% endif %}{% endfor %}</details>{% endif %}</article>
+{% if gifts or club.rules.gifts_enabled %}
+<article><h3>Мои подарки</h3>
+{% for gift in gifts %}<p><strong>{{ gift.title }}</strong><br>До {{ gift.expires|date:"d.m.Y" }} включительно</p>
+{% empty %}<p>Здесь появятся подарки от заведения и по промокодам.</p>{% endfor %}
+{% if gifts %}<a class="solid" href="/my/club/#club-card">Показать карту для получения</a>{% endif %}
+{% if used_gifts %}<details><summary>Полученные подарки</summary>{% for gift in used_gifts %}<p>{{ gift.title }} · {{ gift.used_at|date:"d.m.Y" }}</p>{% endfor %}</details>{% endif %}</article>
+{% endif %}
+{% if "offers" not in site.disabled %}<a class="solid" href="/my/offers/">Акции и промокоды →</a>{% endif %}</section>

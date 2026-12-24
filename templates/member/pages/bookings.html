@@ -1,0 +1,7 @@
+<section id="visits">
+{% if detail %}<p><a href="/my/bookings/">← Все бронирования</a></p>{% include 'member/visit.html' with link=detail %}
+{% else %}<div class="shortcuts"><a href="/#booking">Новая бронь</a>{% if 'hall' not in site.disabled %}<a href="/my/hall/">Выбрать место</a>{% endif %}</div>
+<div class="filters"><a href="?">Предстоящие</a><a href="?status=new">Новые</a><a href="?status=confirmed">Подтверждённые</a><a href="?status=in_progress">Текущие</a><a href="?status=waiting">Лист ожидания</a><a href="?status=completed">Завершённые</a><a href="?status=cancelled">Отменённые</a></div>
+{% if request.GET.status == 'waiting' %}{% for entry,url in waiting %}<article>{{ entry.get_service_display }} · {{ entry.visit_date }} <a href="{{ url }}">Проверить место</a></article>{% empty %}<article>В листе ожидания нет заявок. Если время занято, в форме бронирования можно оставить заявку.</article>{% endfor %}
+{% elif request.GET.status %}{% for link in filtered %}{% include "member/pages/brief.html" %}{% empty %}<article>Таких заявок пока нет. <a href="?">Все предстоящие визиты</a></article>{% endfor %}
+{% else %}{% for link in active %}{% include "member/pages/brief.html" %}{% empty %}<article>Ближайших визитов нет. <a href="/#booking">Запланировать визит →</a></article>{% endfor %}{% endif %}{% endif %}</section>

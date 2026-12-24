@@ -1,0 +1,15 @@
+{% extends "member/base.html" %}
+{% block main %}
+<div class="account" data-page="{{ key }}" {% if form.errors %}data-invalid{% endif %}>
+<aside class="side"><a class="identity" href="/my/profile/"><img src="/my/avatar/" alt="" width="44" height="44"><strong>{{ m.name|default:"Мой профиль" }}</strong></a>
+{% include "member/pages/navigation.html" %}</aside>
+<div class="screens">
+<div class="heading"><div><small>МОЙ MÜLLER · {% if hours %}СЕГОДНЯ {{ hours }}{% else %}СЕГОДНЯ ЗАКРЫТО{% endif %}</small>
+<h1>{% if key == 'home' %}Здравствуйте{% if m.name %}, {{ m.name }}{% endif %}!{% else %}{{ title }}{% endif %}</h1></div>
+{% if key != 'home' %}<a class="back" href="/my/">На главную</a>{% endif %}</div>
+{% if key in site.disabled %}<p class="notice">Раздел приостановлен. Доступна история.</p>{% endif %}
+<p hidden id="member-update" class="notice" role="status">Есть изменения · <a href="">Обновить страницу</a></p>
+{% with path="member/pages/"|add:key|add:".html" %}{% include path %}{% endwith %}
+</div></div>
+<nav class="bottom" aria-label="Быстрый доступ">{% for k,t,u in tabs %}<a href="{{ u }}" {% if k == key %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24"><path d="{% if k == 'home' %}M3 11 12 3 21 11V21H3ZM10 21V14H14V21{% elif k == 'menu' %}M5 3V10Q8 14 11 10V3M8 3V21M18 21V3Q14 5 15 13H18{% elif k == 'club' %}M2 5H22V19H2ZM2 10H22M6 15H10{% elif k == 'more' %}M4 6H20M4 12H20M4 18H20{% else %}M4 5H20V21H4ZM8 3V7M16 3V7M4 10H20M8 15H11{% endif %}"/></svg>{{ t }}</a>{% endfor %}</nav>
+{% endblock %}

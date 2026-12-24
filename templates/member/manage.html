@@ -1,0 +1,28 @@
+{% extends "operations/base.html" %}
+{% block title %}Клиентское приложение{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/site/member.css">{% endblock %}
+{% block body %}<div class="mh desk"><a href="/staff/guests/">← Гостевой сервис</a><h1>Клиентское приложение</h1>
+{% if chief %}<details><summary>Главная, навигация и услуги</summary><article><form method="post">{% csrf_token %}
+<label>Сообщение на главной<input maxlength="100" value="{{ site.headline }}" name="headline"></label>
+<label>Контакты поддержки<input maxlength="100" name="contact" value="{{ site.contact }}"></label>
+<label>Боулинг · условия и тарифы<textarea name="bowling">{{ site.bowling }}</textarea></label>
+<label>Бильярд · условия и тарифы<textarea name="billiards">{{ site.billiards }}</textarea></label>
+<label>Детская зона<textarea name="kids">{{ site.kids }}</textarea></label>
+<h3>Приостановить разделы</h3><p>Существующие обращения и сертификаты остаются доступны гостям для просмотра.</p>
+{% for k,title in optional %}<label><input type="checkbox" name="disabled" value="{{ k }}" {% if k in site.disabled %}checked{% endif %}> {{ title }}</label>{% endfor %}
+<button name="action" value="configure">Сохранить</button></form></article></details>
+<details><summary>Опубликовать мероприятие</summary><article><form method="post">{% csrf_token %}<label>Название<input required maxlength="100" name="title"></label><label>Описание и условия<textarea name="body" required maxlength="1000"></textarea></label>
+<label>Начало<input type="datetime-local" required name="starts"></label><label>Количество мест<input type="number" min="1" max="5000" required name="capacity"></label><button name="action" value="publish">Опубликовать</button></form></article></details>{% endif %}
+<details><summary>Списки участников</summary>{% for event in events %}<article><h3>{{ event.title }} · {{ event.starts }}</h3>{% for seat in event.eventseat_set.all %}<p>{{ seat.member.name }} · {{ seat.member.identity }} · {{ seat.count }} мест</p>{% empty %}Записей пока нет{% endfor %}
+{% if chief %}<form method="post">{% csrf_token %}<input type="hidden" name="event" value="{{ event.pk }}"><button name="action" value="cancel">Отменить мероприятие</button></form>{% endif %}</article>{% empty %}Пока нет мероприятий{% endfor %}</details>
+<details><summary>Последние оценки блюд</summary>{% for r in ratings %}<article><strong>{{ r.dish.name }} · {{ r.score }}/5</strong><p>{{ r.comment }}</p></article>{% empty %}Оценок пока нет{% endfor %}</details>
+<h2>Обращения и сертификаты</h2>
+<form method="get" class="row"><label>Номер заявки, контакт или тема<input name="q" value="{{ request.GET.q }}" maxlength="100"></label><button>Найти</button><a href="?">Сбросить</a></form>
+{% for t in threads %}<article><small>№ {{ t.pk }} · {{ t.state }} · {{ t.member.identity }}</small><h3>{{ t.topic }} {% if t.amount %}· {{ t.amount }} ₽ · остаток {{ t.balance }} ₽{% endif %}</h3>
+{% for msg in t.entries.all %}<p><strong>{% if msg.staff %}{{ msg.actor|default:"Сотрудник" }}{% else %}Гость{% endif %} · {{ msg.created }}</strong><br>{{ msg.text }}</p>{% endfor %}
+<form method="post">{% csrf_token %}<input type="hidden" name="thread" value="{{ t.pk }}"><label>Ответ<input name="body" required maxlength="1000"></label>{% if not t.amount %}<label><input type="checkbox" name="close"> Закрыть после ответа</label>{% endif %}<button name="action" value="answer">Ответить</button></form>
+{% if t.amount and t.state != "Использован" %}<details><summary>Операции с сертификатом</summary><form method="post">{% csrf_token %}<input type="hidden" name="thread" value="{{ t.pk }}">
+{% if t.balance %}<input type="hidden" name="version" value="{{ t.balance }}"><label>Код получателя<input name="code" required></label><label>Сумма списания<input name="amount" type="number" min="1" max="{{ t.balance }}" required></label>
+<label><input type="checkbox" name="confirmed" required> Подтверждаю списание</label><button name="action" value="debit">Списать</button>
+{% else %}<label><input type="checkbox" name="confirmed" required> Оплата проверена в кассе</label><button name="action" value="activate">Активировать</button>{% endif %}</form></details>{% endif %}</article>
+{% empty %}<p>Нет обращений.</p>{% endfor %}{% include 'member/pages/pager.html' with page=threads %}</div>{% endblock %}

@@ -1,0 +1,3 @@
+<article>Любимое место · {{ m.favorite_place.label|default:"не выбрано" }} <a href="/my/profile/">Изменить</a></article>
+{% if favorites %}{% include "member/pages/list.html" with dishes=favorites %}{% else %}<article>Нажмите сердечко возле блюда, чтобы сохранить его здесь. <a href="/my/menu/">К меню →</a></article>{% endif %}
+{% if recent %}<h2>Вы смотрели</h2>{% include "member/pages/list.html" with dishes=recent %}{% endif %}

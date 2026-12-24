@@ -1,0 +1,31 @@
+{% extends 'operations/base.html' %}
+{% block title %}Заявки · Muller Hall{% endblock %}
+{% block page_heading %}Заявки и бронирования{% endblock %}
+{% block body %}
+<section class="page-intro"><div><p class="eyebrow">КЛИЕНТСКИЕ ОБРАЩЕНИЯ</p><h1>Заявки и бронирования</h1><p class="muted">Поиск, фильтры, назначение ответственных и обработка обращений гостей. Клавиша <kbd>/</kbd> — быстрый поиск.</p></div></section>
+<section class="panel">
+  <div class="chips" role="group" aria-label="Быстрые фильтры">
+    <a class="chip {% if not preset_filter %}active{% endif %}" href="?{{ preset_query }}">Все</a>
+    {% for key, label, count in presets %}<a class="chip {% if preset_filter == key %}active{% endif %}" href="?preset={{ key }}{% if preset_query %}&{{ preset_query }}{% endif %}">{{ label }}{% if count %}<span class="chip-count">{{ count }}</span>{% endif %}</a>{% endfor %}
+  </div>
+  <form method="get" class="filters">
+    {% if preset_filter %}<input type="hidden" name="preset" value="{{ preset_filter }}">{% endif %}
+    <input type="search" name="q" value="{{ query }}" placeholder="Имя, телефон или комментарий" aria-label="Поиск по заявкам">
+    <select name="status" aria-label="Статус"><option value="">Все статусы</option>{% for value,label in statuses %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <select name="service" aria-label="Услуга"><option value="">Все услуги</option>{% for value,label in services %}<option value="{{ value }}" {% if service_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <label class="date-filter">С даты<input type="date" name="date_from" value="{{ date_from }}"></label>
+    <label class="date-filter">По дату<input type="date" name="date_to" value="{{ date_to }}"></label>
+    <label class="date-filter">Сортировка<select name="sort"><option value="created" {% if sort != 'visit' %}selected{% endif %}>Сначала новые</option><option value="visit" {% if sort == 'visit' %}selected{% endif %}>По дате визита</option></select></label>
+    <button class="btn btn-light filters-toggle" type="button" aria-expanded="false">Фильтры</button>
+    <button class="btn btn-primary" type="submit">Применить</button>
+    {% if has_filters %}<a class="btn btn-light" href="{% url 'request_list' %}">Сбросить</a>{% endif %}
+    {% if perms.operations.export_guestrequest %}<a class="btn btn-light" href="{% url 'export_requests' %}?{{ request.GET.urlencode }}">Экспорт CSV ↓</a>{% endif %}
+  </form>
+  <p class="result-count">Найдено: <b>{{ total }}</b></p>
+  <div class="table-wrap"><table><thead><tr><th>№ / Создана</th><th>Гость</th><th>Услуга</th><th>Дата визита</th><th>Гостей</th><th>Ответственный</th><th>Статус</th><th></th></tr></thead><tbody>
+  {% for item in page %}<tr class="{% if item.status == 'new' %}row-new{% endif %}"><td><b>#{{ item.pk }}</b><small>{{ item.created_at|date:'d.m.Y H:i' }}</small></td><td><b>{{ item.name }}</b><small><a href="tel:{{ item.phone }}">{{ item.phone }}</a></small></td><td>{{ item.get_service_display }}</td><td>{{ item.visit_date|date:'d.m.Y'|default:'—' }}{% if item.visit_time %}<small>{{ item.visit_time|time:'H:i' }}</small>{% endif %}</td><td>{{ item.guests }}</td><td>{% if item.assigned_to %}{{ item.assigned_to.get_full_name|default:item.assigned_to.username }}{% elif perms.operations.change_guestrequest and item.status != 'completed' and item.status != 'cancelled' %}<form class="inline-form" method="post" action="{% url 'take_request' item.pk %}">{% csrf_token %}<button class="btn btn-light btn-sm" type="submit">Взять себе</button></form>{% else %}<span class="muted">Не назначен</span>{% endif %}</td><td><span class="status status-{{ item.status }}">{{ item.get_status_display }}</span></td><td class="request-row-actions"><a class="btn btn-light btn-sm" href="{% url 'request_detail' item.pk %}">Подробнее</a>{% if perms.operations.change_guestrequest %}<a class="btn btn-primary btn-sm" href="{% url 'request_detail' item.pk %}#booking-edit">Редактировать</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="8" class="empty">По заданным условиям ничего не найдено.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% include 'operations/_pagination.html' %}
+</section>
+{% endblock %}

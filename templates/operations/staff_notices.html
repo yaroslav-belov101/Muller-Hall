@@ -1,0 +1,23 @@
+{% extends 'operations/base.html' %}
+{% block title %}События смены · Müller Hall{% endblock %}
+{% block body %}
+<header class="work-page-head"><div><h1>События смены</h1><p class="muted">Личные уведомления о ваших назначениях и сменах.</p></div>
+  {% if unread %}<form method="post" action="{% url 'personal_notice_read_all' %}">{% csrf_token %}<button class="btn btn-light" type="submit">Прочитать все ({{ unread }})</button></form>{% endif %}
+</header>
+<section class="work-panel">
+  <nav class="work-service-filters" aria-label="Фильтр уведомлений">
+    <a class="work-filter {% if not only_unread %}current{% endif %}" href="{% url 'personal_notices' %}" {% if not only_unread %}aria-current="page"{% endif %}>Все</a>
+    <a class="work-filter {% if only_unread %}current{% endif %}" href="{% url 'personal_notices' %}?status=unread" {% if only_unread %}aria-current="page"{% endif %}>Непрочитанные <strong>{{ unread }}</strong></a>
+  </nav>
+  <div class="work-notices">
+    {% for item in page %}
+    <article class="work-notice {% if not item.read_at %}unread{% endif %}">
+      <div><time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:'d.m.Y H:i' }}</time><p>{{ item.message }}</p>{% if not item.read_at %}<small class="work-unread-label">Новое</small>{% endif %}</div>
+      {% if not item.read_at %}<form method="post" action="{% url 'personal_notice_read' item.pk %}">{% csrf_token %}<button class="btn btn-light btn-sm" type="submit">Прочитано</button></form>{% endif %}
+    </article>
+    {% empty %}<p class="work-empty">Уведомлений нет.</p>{% endfor %}
+  </div>
+  {% include 'operations/_pagination.html' %}
+  <p><a class="work-text-link" href="{% url 'workspace' %}">← Вернуться на рабочее место</a></p>
+</section>
+{% endblock %}

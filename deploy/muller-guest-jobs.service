@@ -1,0 +1,8 @@
+[Unit]
+Description=Проверка листа ожидания и отправка гостевых напоминаний Müller Hall
+
+[Service]
+Type=oneshot
+User=muller
+WorkingDirectory=/opt/muller
+ExecStart=/opt/muller/.venv/bin/python manage.py process_guest_jobs --limit 100
